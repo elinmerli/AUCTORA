@@ -1,22 +1,30 @@
 
-export const AUCTORA_CONFIG = Object.freeze({
+export const AUCTORA_CONFIG = {
   appName: "AUCTORA",
-  version: "0.1.0",
-  environment: "preview",
+  version: "1.0.0",
+  environment: "frontend-preview",
 
-  // Add your secure backend URL here when the server is ready.
+  // Leave empty until a secure backend is deployed.
   apiBaseUrl: "",
 
   features: {
+    dashboard: true,
     assistant: true,
+    agents: true,
     tasks: true,
     research: true,
     documents: true,
-    agents: true,
     workflows: true,
     memory: true,
     integrations: true,
     analytics: true
-  }
-});
+  },
 
+  limits: {
+    maxTaskLength: 160,
+    maxStoredTasks: 200,
+    maxStoredActivity: 50
+  }
+};
+
+export default AUCTORA_CONFIG;
