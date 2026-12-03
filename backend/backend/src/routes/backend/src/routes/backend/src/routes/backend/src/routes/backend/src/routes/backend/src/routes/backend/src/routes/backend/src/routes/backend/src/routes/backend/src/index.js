@@ -71,6 +71,7 @@ app.get("/", c => c.json({
 }));
 
 app.route("/api/health", healthRoutes);
+app.use("/api/auth/session", authentication);
 app.route("/api/auth", authRoutes);
 
 // Stripe webhooks are authenticated by Stripe signature, not user cookies.
