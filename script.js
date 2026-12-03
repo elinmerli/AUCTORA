@@ -8,7 +8,8 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const STORAGE = {
   tasks: "auctora_tasks_v1",
   activity: "auctora_activity_v1",
-  conversations: "auctora_conversations_v1"
+  workflows: "auctora_workflows_v1",
+  documents: "auctora_documents_v1"
 };
 
 function readStorage(key, fallback) {
@@ -24,278 +25,434 @@ function writeStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (error) {
-    console.error("Could not save local data:", error);
+    console.warn("Could not save workspace data:", error);
   }
 }
 
-let tasks = readStorage(STORAGE.tasks, []);
-let activity = readStorage(STORAGE.activity, []);
-let conversations = readStorage(STORAGE.conversations, 0);
-
-function recordActivity(message) {
-  activity.unshift({
-    id: crypto.randomUUID?.() || String(Date.now()),
-    message,
-    date: new Date().toISOString()
-  });
-
-  activity = activity.slice(0, 8);
-  writeStorage(STORAGE.activity, activity);
-  renderActivity();
+function createId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function navigate(pageName) {
-  const page = $(`#page-${pageName}`);
-  if (!page) return;
+function escapeText(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
 
-  $$(".page").forEach(item => item.classList.remove("active"));
-  page.classList.add("active");
+/* Navigation */
 
-  $$(".nav-item").forEach(item => {
-    item.classList.toggle("active", item.dataset.page === pageName);
+const pageNames = {
+  dashboard: "Overview",
+  assistant: "AI Assistant",
+  agents: "AI Agents",
+  tasks: "Tasks",
+  research: "Research",
+  documents: "Documents",
+  workflows: "Workflows",
+  memory: "Memory",
+  integrations: "Integrations",
+  analytics: "Analytics",
+  settings: "Settings"
+};
+
+function openPage(page) {
+  if (!pageNames[page]) return;
+
+  $$(".page-section").forEach(section => {
+    section.classList.toggle("active", section.id === `page-${page}`);
   });
 
-  const title = pageName.charAt(0).toUpperCase() + pageName.slice(1);
-  $("#currentPage").textContent =
-    pageName === "assistant" ? "AI Assistant" :
-    pageName === "agents" ? "AI Agents" : title;
+  $$(".nav-item[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
 
-  $("#sidebar").classList.remove("open");
+  const title = $("#current-page-name");
+  if (title) title.textContent = pageNames[page];
+
   window.scrollTo({ top: 0, behavior: "smooth" });
-
-  history.replaceState(null, "", `#${pageName}`);
 }
 
-function setupNavigation() {
-  $$("[data-page]").forEach(button => {
-    button.addEventListener("click", () => {
-      navigate(button.dataset.page);
-    });
-  });
-
-  $("#mobileMenu")?.addEventListener("click", () => {
-    $("#sidebar").classList.toggle("open");
-  });
-
-  const initialPage = location.hash.replace("#", "");
-  const validPage = $(`#page-${initialPage}`);
-
-  if (validPage) navigate(initialPage);
-}
-
-function renderTasks() {
-  const list = $("#taskList");
-  if (!list) return;
-
-  list.replaceChildren();
-
-  if (!tasks.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = "No tasks yet. Add your first task above.";
-    list.append(empty);
-  }
-
-  tasks.forEach(task => {
-    const row = document.createElement("div");
-    row.className = `task-item${task.done ? " done" : ""}`;
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = Boolean(task.done);
-    checkbox.setAttribute("aria-label", "Mark task as complete");
-
-    checkbox.addEventListener("change", () => {
-      task.done = checkbox.checked;
-      saveTasks();
-      renderTasks();
-      recordActivity(task.done ? "Completed a task" : "Reopened a task");
-    });
-
-    const name = document.createElement("span");
-    name.className = "task-name";
-    name.textContent = task.text;
-
-    const remove = document.createElement("button");
-    remove.className = "delete-task";
-    remove.type = "button";
-    remove.textContent = "×";
-    remove.setAttribute("aria-label", "Delete task");
-
-    remove.addEventListener("click", () => {
-      tasks = tasks.filter(item => item.id !== task.id);
-      saveTasks();
-      renderTasks();
-      recordActivity("Deleted a task");
-    });
-
-    row.append(checkbox, name, remove);
-    list.append(row);
-  });
-
-  const count = tasks.length;
-  const label = `${count} ${count === 1 ? "task" : "tasks"}`;
-
-  $("#taskCount").textContent = label;
-  $("#dashboardTaskCount").textContent = count;
-  $("#analyticsTasks").textContent = count;
-}
-
-function saveTasks() {
-  writeStorage(STORAGE.tasks, tasks);
-}
-
-function setupTaskForm() {
-  $("#taskForm")?.addEventListener("submit", event => {
+document.addEventListener("click", event => {
+  const pageButton = event.target.closest("[data-page]");
+  if (pageButton) {
     event.preventDefault();
+    openPage(pageButton.dataset.page);
+  }
+});
 
-    const input = $("#taskInput");
-    const text = input.value.trim();
+/* Workspace date */
 
-    if (!text) return;
+function updateDate() {
+  const dateElement = $("#current-date");
+  if (!dateElement) return;
 
-    tasks.unshift({
-      id: crypto.randomUUID?.() || String(Date.now()),
-      text,
-      done: false,
-      createdAt: new Date().toISOString()
-    });
+  dateElement.textContent = new Intl.DateTimeFormat("en", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  }).format(new Date()).toUpperCase();
+}
 
-    saveTasks();
-    renderTasks();
-    recordActivity("Created a task");
-    input.value = "";
-    input.focus();
+updateDate();
+
+/* Activity history */
+
+const defaultActivity = [
+  {
+    id: "initial-1",
+    type: "green",
+    icon: "✓",
+    title: "Workspace initialized",
+    description: "Your AUCTORA workspace is ready.",
+    time: "Just now"
+  },
+  {
+    id: "initial-2",
+    type: "gold",
+    icon: "✦",
+    title: "AI Command Center",
+    description: "Your command interface is available.",
+    time: "Today"
+  },
+  {
+    id: "initial-3",
+    type: "purple",
+    icon: "⌘",
+    title: "Agent workspace created",
+    description: "Your AI workforce is ready to configure.",
+    time: "Today"
+  },
+  {
+    id: "initial-4",
+    type: "blue",
+    icon: "◈",
+    title: "Workspace settings",
+    description: "Personal workspace created.",
+    time: "Today"
+  }
+];
+
+let activity = readStorage(STORAGE.activity, defaultActivity);
+
+function saveActivity() {
+  writeStorage(STORAGE.activity, activity);
+}
+
+function addActivity(type, icon, title, description) {
+  activity.unshift({
+    id: createId(),
+    type,
+    icon,
+    title,
+    description,
+    time: new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    })
   });
+
+  activity = activity.slice(0, AUCTORA_CONFIG.limits.maxStoredActivity);
+  saveActivity();
+  renderActivity();
 }
 
 function renderActivity() {
-  const list = $("#activityList");
+  const list = $("#activity-list");
   if (!list) return;
 
-  list.replaceChildren();
-
   if (!activity.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty-state";
-    empty.textContent = "Your recent activity will appear here.";
-    list.append(empty);
+    list.innerHTML = '<div class="empty-state">No recent activity.</div>';
     return;
   }
 
-  activity.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "activity-item";
-
-    const dot = document.createElement("span");
-    dot.className = "activity-dot";
-
-    const text = document.createElement("span");
-    text.textContent = item.message;
-
-    row.append(dot, text);
-    list.append(row);
-  });
+  list.innerHTML = activity.map(item => `
+    <div class="activity-item">
+      <span class="activity-icon activity-${escapeText(item.type)}">${escapeText(item.icon)}</span>
+      <div>
+        <strong>${escapeText(item.title)}</strong>
+        <p>${escapeText(item.description)}</p>
+        <time>${escapeText(item.time)}</time>
+      </div>
+    </div>
+  `).join("");
 }
 
-function addChatMessage(role, content) {
-  const windowElement = $("#chatWindow");
-  const row = document.createElement("div");
-  row.className = `chat-message ${role}-message`;
+renderActivity();
 
-  const avatar = document.createElement("div");
-  avatar.className = "message-avatar";
-  avatar.textContent = role === "user" ? "Y" : "A";
-
-  const body = document.createElement("div");
-  const name = document.createElement("strong");
-  name.textContent = role === "user" ? "YOU" : "AUCTORA";
-
-  const message = document.createElement("p");
-  message.textContent = content;
-
-  body.append(name, message);
-  row.append(avatar, body);
-  windowElement.append(row);
-  windowElement.scrollTop = windowElement.scrollHeight;
-}
-
-function setupAssistant() {
-  $("#assistantForm")?.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const input = $("#prompt");
-    const message = input.value.trim();
-    const notice = $("#assistantNotice");
-    const button = $("#sendPrompt");
-
-    if (!message || button.disabled) return;
-
-    addChatMessage("user", message);
-    input.value = "";
-
-    conversations += 1;
-    writeStorage(STORAGE.conversations, conversations);
-    updateCounters();
-    recordActivity("Started an AI conversation");
-
-    if (!Backend.isConfigured()) {
-      addChatMessage(
-        "assistant",
-        "Your message is visible in this preview, but the AI server has not been connected yet. To receive real AI responses, AUCTORA needs a secure backend."
-      );
-
-      notice.textContent =
-        "Preview mode: no AI model received or processed this message.";
-      return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Sending...";
-
-    try {
-      const result = await Backend.sendMessage(message);
-      const answer = result.answer || result.message || "The server returned no answer.";
-      addChatMessage("assistant", answer);
-      notice.textContent = "Response received from the connected server.";
-    } catch (error) {
-      addChatMessage("assistant", "I could not reach the server. Please try again later.");
-      notice.textContent = error.message;
-    } finally {
-      button.disabled = false;
-      button.textContent = "Send ↗";
-    }
-  });
-}
-
-function updateCounters() {
-  $("#conversationCount").textContent = conversations;
-  $("#analyticsConversations").textContent = conversations;
-}
-
-function setupDate() {
-  const today = $("#today");
-  if (!today) return;
-
-  today.textContent = new Intl.DateTimeFormat("en", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  }).format(new Date());
-}
-
-function initialize() {
-  document.title = `${AUCTORA_CONFIG.appName} — AI Workspace`;
-
-  setupNavigation();
-  setupTaskForm();
-  setupAssistant();
-  setupDate();
-
-  renderTasks();
+$("#clear-activity")?.addEventListener("click", () => {
+  activity = [];
+  saveActivity();
   renderActivity();
-  updateCounters();
+});
+
+/* Tasks */
+
+let tasks = readStorage(STORAGE.tasks, []);
+
+function renderTasks() {
+  const list = $("#task-list");
+  if (!list) return;
+
+  if (!tasks.length) {
+    list.innerHTML = '<div class="empty-state">No tasks yet. Add your first task above.</div>';
+  } else {
+    list.innerHTML = tasks.map(task => `
+      <div class="task-row ${task.done ? "done" : ""}" data-id="${escapeText(task.id)}">
+        <input type="checkbox" class="task-check" aria-label="Mark task complete" ${task.done ? "checked" : ""}>
+        <span>${escapeText(task.text)}</span>
+        <button type="button" class="task-delete" aria-label="Delete task">×</button>
+      </div>
+    `).join("");
+  }
+
+  const counter = $("#stat-tasks");
+  if (counter) counter.textContent = tasks.length;
 }
 
-initialize();
+$("#task-form")?.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const input = $("#task-input");
+  const text = input?.value.trim();
+
+  if (!text) return;
+
+  if (text.length > AUCTORA_CONFIG.limits.maxTaskLength) {
+    alert(`Please keep tasks under ${AUCTORA_CONFIG.limits.maxTaskLength} characters.`);
+    return;
+  }
+
+  if (tasks.length >= AUCTORA_CONFIG.limits.maxStoredTasks) {
+    alert("The local task limit has been reached.");
+    return;
+  }
+
+  tasks.unshift({
+    id: createId(),
+    text,
+    done: false,
+    createdAt: new Date().toISOString()
+  });
+
+  writeStorage(STORAGE.tasks, tasks);
+  renderTasks();
+  input.value = "";
+
+  addActivity("green", "✓", "New task created", text);
+});
+
+$("#task-list")?.addEventListener("change", event => {
+  if (!event.target.matches(".task-check")) return;
+
+  const row = event.target.closest(".task-row");
+  const task = tasks.find(item => item.id === row?.dataset.id);
+
+  if (!task) return;
+
+  task.done = event.target.checked;
+  writeStorage(STORAGE.tasks, tasks);
+  renderTasks();
+
+  addActivity(
+    task.done ? "green" : "gold",
+    task.done ? "✓" : "↻",
+    task.done ? "Task completed" : "Task reopened",
+    task.text
+  );
+});
+
+$("#task-list")?.addEventListener("click", event => {
+  const deleteButton = event.target.closest(".task-delete");
+  if (!deleteButton) return;
+
+  const row = deleteButton.closest(".task-row");
+  const task = tasks.find(item => item.id === row?.dataset.id);
+
+  tasks = tasks.filter(item => item.id !== row?.dataset.id);
+  writeStorage(STORAGE.tasks, tasks);
+  renderTasks();
+
+  if (task) {
+    addActivity("gold", "−", "Task removed", task.text);
+  }
+});
+
+renderTasks();
+
+/* Workflow counter */
+
+let workflows = readStorage(STORAGE.workflows, []);
+let documents = readStorage(STORAGE.documents, []);
+
+function renderCounters() {
+  const workflowCounter = $("#stat-workflows");
+  const documentCounter = $("#stat-documents");
+
+  if (workflowCounter) workflowCounter.textContent = workflows.length;
+  if (documentCounter) documentCounter.textContent = documents.length;
+}
+
+$("#create-workflow")?.addEventListener("click", () => {
+  const name = prompt("Enter a name for your workflow:");
+  if (!name || !name.trim()) return;
+
+  const workflow = {
+    id: createId(),
+    name: name.trim(),
+    createdAt: new Date().toISOString()
+  };
+
+  workflows.unshift(workflow);
+  writeStorage(STORAGE.workflows, workflows);
+  renderCounters();
+
+  addActivity("purple", "⌘", "Workflow draft created", workflow.name);
+  alert("Workflow draft saved locally. Automated execution is not connected yet.");
+});
+
+renderCounters();
+
+/* Command suggestions */
+
+$$(".suggestion").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = $("#command-input");
+    if (!input) return;
+
+    input.value = button.dataset.prompt || "";
+    input.focus();
+  });
+});
+
+/* Agent shortcuts */
+
+$$(".agent-open").forEach(button => {
+  button.addEventListener("click", () => {
+    const agent = button.dataset.agent || "AI Agent";
+    openPage("assistant");
+
+    const input = $("#assistant-input");
+    if (input) {
+      input.value = `I would like to work with the ${agent}.`;
+      input.focus();
+    }
+  });
+});
+
+/* AI assistant */
+
+function addMessage(text, type) {
+  const container = $("#assistant-messages");
+  if (!container) return;
+
+  const message = document.createElement("div");
+  message.className = `message ${type}`;
+  message.textContent = text;
+  container.appendChild(message);
+  container.scrollTop = container.scrollHeight;
+}
+
+async function submitAssistantMessage(input, event) {
+  event.preventDefault();
+
+  const message = input?.value.trim();
+  if (!message) return;
+
+  input.value = "";
+  $(".assistant-empty")?.classList.add("hidden");
+  addMessage(message, "user");
+
+  if (!Backend.isConfigured()) {
+    addMessage(
+      "Your message is displayed in this preview, but the AI provider is not connected yet. A secure AUCTORA backend is required before I can generate a real AI response.",
+      "assistant"
+    );
+    addActivity("gold", "✳", "Assistant message drafted", message.slice(0, 90));
+    return;
+  }
+
+  try {
+    const result = await Backend.sendMessage(message);
+    const answer = result?.answer || result?.message || "The server returned no answer.";
+    addMessage(String(answer), "assistant");
+    addActivity("green", "✳", "Assistant response received", "A response was returned by the connected backend.");
+  } catch (error) {
+    addMessage(`Could not contact the AUCTORA server: ${error.message}`, "assistant");
+  }
+}
+
+$("#assistant-form")?.addEventListener("submit", event => {
+  submitAssistantMessage($("#assistant-input"), event);
+});
+
+$("#command-form")?.addEventListener("submit", event => {
+  const input = $("#command-input");
+  const message = input?.value.trim();
+  if (!message) {
+    event.preventDefault();
+    input?.focus();
+    return;
+  }
+
+  event.preventDefault();
+  openPage("assistant");
+
+  const assistantInput = $("#assistant-input");
+  if (assistantInput) {
+    assistantInput.value = message;
+    submitAssistantMessage(assistantInput, new Event("submit", {
+      cancelable: true
+    }));
+  }
+
+  input.value = "";
+});
+
+/* Search */
+
+$("#search-button")?.addEventListener("click", () => {
+  const query = prompt("Search AUCTORA workspace:");
+  if (!query || !query.trim()) return;
+
+  const term = query.trim().toLowerCase();
+
+  const matchingTask = tasks.find(task => task.text.toLowerCase().includes(term));
+  if (matchingTask) {
+    openPage("tasks");
+    return;
+  }
+
+  const matchingPage = Object.keys(pageNames).find(page =>
+    pageNames[page].toLowerCase().includes(term)
+  );
+
+  if (matchingPage) {
+    openPage(matchingPage);
+  } else {
+    alert("No matching page or task was found in this preview.");
+  }
+});
+
+/* Preview-only controls */
+
+$("#attach-button")?.addEventListener("click", () => {
+  alert("File uploads will be available after secure document storage is connected.");
+});
+
+$("#mode-button")?.addEventListener("click", event => {
+  const button = event.currentTarget;
+  button.innerHTML = "◈ <span>Standard mode</span>";
+  alert("Additional AI modes will be available after the AI backend is connected.");
+});
+
+$(".notification-button")?.addEventListener("click", () => {
+  alert("You have no new notifications in this preview.");
+});
+
+console.info(`${AUCTORA_CONFIG.appName} ${AUCTORA_CONFIG.version} initialized.`);
+console.info("Backend configured:", Backend.isConfigured());
