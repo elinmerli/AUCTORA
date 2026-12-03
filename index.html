@@ -4,726 +4,272 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090a0c">
+  <meta name="theme-color" content="#090909">
   <meta name="description" content="AUCTORA — Your intelligent personal AI workspace.">
   <title>AUCTORA — AI Workspace</title>
-  <style>
-    :root {
-      --bg: #090a0c;
-      --panel: #101216;
-      --panel2: #14171c;
-      --border: #25282e;
-      --gold: #c5a46d;
-      --gold-light: #e2c48e;
-      --text: #eeeae2;
-      --muted: #898b91;
-      --green: #8cae91;
-    }
-
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Inter, Arial, sans-serif;
-      min-height: 100vh;
-    }
-
-    button, textarea { font: inherit; }
-    button { cursor: pointer; }
-
-    .app {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 248px minmax(0, 1fr);
-    }
-
-    aside {
-      background: #0c0e11;
-      border-right: 1px solid var(--border);
-      padding: 27px 17px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 12px 30px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-mark {
-      width: 37px;
-      height: 37px;
-      border: 1px solid #806b4b;
-      color: var(--gold-light);
-      display: grid;
-      place-items: center;
-      font-family: Georgia, serif;
-      font-size: 24px;
-    }
-
-    .brand-name {
-      font-family: Georgia, serif;
-      letter-spacing: 4px;
-      font-size: 19px;
-    }
-
-    .brand-sub {
-      font-size: 9px;
-      color: var(--muted);
-      letter-spacing: 2px;
-      margin-top: 4px;
-    }
-
-    .nav-label {
-      color: #777980;
-      font-size: 10px;
-      letter-spacing: 2px;
-      padding: 26px 12px 11px;
-    }
-
-    nav { display: grid; gap: 5px; }
-
-    .nav-item {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      width: 100%;
-      padding: 12px;
-      border: 1px solid transparent;
-      color: #a7a8ac;
-      background: transparent;
-      border-radius: 5px;
-      text-align: left;
-      font-size: 13px;
-    }
-
-    .nav-item:hover, .nav-item.active {
-      background: #191a1d;
-      border-color: #3a3023;
-      color: var(--gold-light);
-    }
-
-    .nav-icon {
-      width: 19px;
-      text-align: center;
-      color: var(--gold);
-      font-size: 15px;
-    }
-
-    .sidebar-bottom {
-      margin-top: auto;
-      border-top: 1px solid var(--border);
-      padding: 20px 10px 0;
-    }
-
-    .status {
-      color: var(--green);
-      font-size: 11px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--green);
-    }
-
-    main { min-width: 0; }
-
-    header {
-      height: 76px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 38px;
-    }
-
-    .breadcrumb {
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .avatar {
-      width: 34px;
-      height: 34px;
-      border: 1px solid #6d5940;
-      color: var(--gold-light);
-      display: grid;
-      place-items: center;
-      border-radius: 50%;
-    }
-
-    .content {
-      max-width: 1500px;
-      padding: 42px;
-      margin: auto;
-    }
-
-    .eyebrow {
-      color: var(--gold);
-      letter-spacing: 3px;
-      font-size: 10px;
-      margin-bottom: 14px;
-    }
-
-    h1 {
-      font-family: Georgia, serif;
-      font-weight: 400;
-      font-size: clamp(30px, 4vw, 46px);
-      margin: 0 0 12px;
-    }
-
-    .subtitle {
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-      max-width: 650px;
-    }
-
-    .welcome {
-      display: flex;
-      justify-content: space-between;
-      align-items: end;
-      gap: 20px;
-      margin-bottom: 35px;
-    }
-
-    .date {
-      color: var(--muted);
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 30px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 21px;
-      border-radius: 6px;
-      min-width: 0;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 18px;
-    }
-
-    .stat-value {
-      font-family: Georgia, serif;
-      font-size: 25px;
-      color: var(--gold-light);
-    }
-
-    .stat-note {
-      color: #777980;
-      font-size: 10px;
-      margin-top: 9px;
-    }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: minmax(0, 1.7fr) minmax(250px, 0.8fr);
-      gap: 16px;
-    }
-
-    .section-heading {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-    }
-
-    h2 {
-      font-family: Georgia, serif;
-      font-weight: 400;
-      font-size: 21px;
-      margin: 0;
-    }
-
-    .small-label {
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .assistant-box {
-      background: #0c0e11;
-      border: 1px solid #383027;
-      padding: 22px;
-      border-radius: 5px;
-    }
-
-    .assistant-top {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    .ai-symbol {
-      width: 38px;
-      height: 38px;
-      display: grid;
-      place-items: center;
-      color: var(--gold-light);
-      border: 1px solid #655238;
-      font-size: 18px;
-    }
-
-    .assistant-title { font-size: 13px; }
-    .assistant-caption {
-      color: var(--muted);
-      font-size: 10px;
-      margin-top: 5px;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 110px;
-      resize: vertical;
-      background: #14161a;
-      border: 1px solid #303238;
-      color: var(--text);
-      padding: 15px;
-      outline: none;
-      border-radius: 4px;
-      font-size: 13px;
-    }
-
-    textarea:focus { border-color: #8b714d; }
-
-    .assistant-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 13px;
-      gap: 12px;
-    }
-
-    .hint { color: #74767d; font-size: 10px; }
-
-    .primary {
-      background: var(--gold);
-      color: #15120d;
-      border: 0;
-      padding: 11px 20px;
-      border-radius: 3px;
-      font-weight: 600;
-      font-size: 11px;
-    }
-
-    .primary:hover { background: var(--gold-light); }
-
-    .activity-list { display: grid; gap: 18px; }
-
-    .activity {
-      display: flex;
-      align-items: start;
-      gap: 12px;
-      font-size: 12px;
-    }
-
-    .activity-icon {
-      width: 30px;
-      height: 30px;
-      display: grid;
-      place-items: center;
-      background: #1b1b1b;
-      color: var(--gold);
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .activity-text { color: #d3d0c9; }
-    .activity-time { color: var(--muted); font-size: 10px; margin-top: 5px; }
-
-    .page { display: none; }
-    .page.active { display: block; }
-
-    .module-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 25px;
-    }
-
-    .module-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 22px;
-      min-height: 140px;
-      text-align: left;
-      color: var(--text);
-      border-radius: 5px;
-    }
-
-    .module-card:hover {
-      border-color: #806b4b;
-      background: #15171a;
-    }
-
-    .module-card .nav-icon {
-      font-size: 20px;
-      display: block;
-      margin-bottom: 18px;
-    }
-
-    .module-card strong {
-      font-family: Georgia, serif;
-      font-size: 17px;
-      font-weight: 400;
-    }
-
-    .module-card p {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-
-    .empty-state {
-      border: 1px dashed #37332c;
-      padding: 35px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 20px;
-    }
-
-    .notice {
-      color: #b7a17c;
-      font-size: 11px;
-      margin-top: 14px;
-      line-height: 1.6;
-    }
-
-    @media(max-width: 1050px) {
-      .stats { grid-template-columns: repeat(2, 1fr); }
-      .workspace { grid-template-columns: 1fr; }
-      .module-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media(max-width: 700px) {
-      .app { grid-template-columns: 1fr; }
-      aside { padding: 15px; border-right: 0; border-bottom: 1px solid var(--border); }
-      .brand { padding-bottom: 15px; }
-      .nav-label, .sidebar-bottom { display: none; }
-      nav { display: flex; overflow-x: auto; padding-top: 13px; }
-      .nav-item { width: auto; flex-shrink: 0; padding: 10px; }
-      .nav-item span:last-child { white-space: nowrap; }
-      header { height: 58px; padding: 0 18px; }
-      .content { padding: 27px 18px; }
-      .welcome { align-items: start; flex-direction: column; }
-      .stats { gap: 9px; }
-      .card { padding: 15px; }
-      .stat-value { font-size: 21px; }
-      .module-grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
 </head>
 <body>
-<div class="app">
-  <aside>
-    <div class="brand">
-      <div class="brand-mark">A</div>
-      <div>
-        <div class="brand-name">AUCTORA</div>
-        <div class="brand-sub">INTELLIGENCE SYSTEM</div>
-      </div>
-    </div>
+  <div class="app-shell">
 
-    <div class="nav-label">WORKSPACE</div>
-    <nav id="navigation">
-      <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
-      <button class="nav-item" data-page="assistant"><span class="nav-icon">✧</span><span>AI Assistant</span></button>
-      <button class="nav-item" data-page="tasks"><span class="nav-icon">▤</span><span>Tasks</span></button>
-      <button class="nav-item" data-page="research"><span class="nav-icon">⌕</span><span>Research</span></button>
-      <button class="nav-item" data-page="documents"><span class="nav-icon">▧</span><span>Documents</span></button>
-    </nav>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="AUCTORA home">
+        <span class="brand-mark">A</span>
+        <span class="brand-name">AUCTORA</span>
+      </a>
 
-    <div class="nav-label">INTELLIGENCE</div>
-    <nav>
-      <button class="nav-item" data-page="agents"><span class="nav-icon">◇</span><span>AI Agents</span></button>
-      <button class="nav-item" data-page="workflows"><span class="nav-icon">⌘</span><span>Workflows</span></button>
-      <button class="nav-item" data-page="memory"><span class="nav-icon">◈</span><span>Memory</span></button>
-    </nav>
+      <div class="workspace-label">WORKSPACE</div>
 
-    <div class="nav-label">SYSTEM</div>
-    <nav>
-      <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span>Settings</span></button>
-    </nav>
+      <nav class="navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard"><span>◈</span> Dashboard</button>
+        <button class="nav-item" data-page="assistant"><span>✧</span> AI Assistant</button>
+        <button class="nav-item" data-page="tasks"><span>☷</span> Tasks</button>
+        <button class="nav-item" data-page="research"><span>⌕</span> Research</button>
+        <button class="nav-item" data-page="documents"><span>▤</span> Documents</button>
+        <button class="nav-item" data-page="agents"><span>◇</span> AI Agents</button>
+        <button class="nav-item" data-page="workflows"><span>⌘</span> Workflows</button>
+        <button class="nav-item" data-page="memory"><span>▧</span> Memory</button>
+      </nav>
 
-    <div class="sidebar-bottom">
-      <div class="status"><span class="status-dot"></span> Interface online</div>
-      <div class="small-label" style="margin-top:10px">AUCTORA · FOUNDATION 1.0</div>
-    </div>
-  </aside>
+      <div class="workspace-label second-label">MANAGEMENT</div>
 
-  <main>
-    <header>
-      <div class="breadcrumb">AUCTORA / <span id="currentPage">Dashboard</span></div>
-      <div class="header-right">
-        <span>PERSONAL WORKSPACE</span>
-        <div class="avatar">A</div>
-      </div>
-    </header>
+      <nav class="navigation">
+        <button class="nav-item" data-page="integrations"><span>⌗</span> Integrations</button>
+        <button class="nav-item" data-page="analytics"><span>▥</span> Analytics</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
+      </nav>
 
-    <div class="content">
-      <section class="page active" id="dashboard">
-        <div class="welcome">
+      <div class="sidebar-bottom">
+        <div class="plan-card">
+          <span class="plan-dot"></span>
           <div>
-            <div class="eyebrow">YOUR INTELLIGENCE SPACE</div>
-            <h1>Welcome to AUCTORA.</h1>
-            <div class="subtitle">One intelligent environment for thinking, creating, researching and getting work done.</div>
+            <strong>Personal Workspace</strong>
+            <small>Starter environment</small>
           </div>
-          <div class="date" id="today"></div>
         </div>
-
-        <div class="stats">
-          <div class="card"><div class="stat-label">ACTIVE TASKS</div><div class="stat-value" id="taskCount">0</div><div class="stat-note">Tasks in this workspace</div></div>
-          <div class="card"><div class="stat-label">AI AGENTS</div><div class="stat-value">01</div><div class="stat-note">Core assistant interface</div></div>
-          <div class="card"><div class="stat-label">PROJECTS</div><div class="stat-value">00</div><div class="stat-note">Ready to be created</div></div>
-          <div class="card"><div class="stat-label">SYSTEM STATUS</div><div class="stat-value" style="font-size:20px">READY</div><div class="stat-note">Interface operational</div></div>
+        <div class="profile">
+          <div class="avatar">A</div>
+          <div class="profile-info">
+            <strong>My Workspace</strong>
+            <small>Local preview</small>
+          </div>
+          <span class="profile-menu">···</span>
         </div>
+      </div>
+    </aside>
 
-        <div class="workspace">
-          <div class="card">
-            <div class="section-heading"><h2>AI Command Center</h2><span class="small-label">CORE INTERFACE</span></div>
-            <div class="assistant-box">
-              <div class="assistant-top">
-                <div class="ai-symbol">✧</div>
-                <div><div class="assistant-title">AUCTORA Assistant</div><div class="assistant-caption">Your personal intelligence workspace</div></div>
-              </div>
-              <textarea id="prompt" placeholder="Describe what you want to accomplish..."></textarea>
-              <div class="assistant-actions">
-                <span class="hint">AI connection will be added in the backend phase.</span>
-                <button class="primary" id="sendPrompt">Submit request ↗</button>
-              </div>
-              <div class="notice" id="assistantNotice">The interface is ready. The AI model is not connected yet.</div>
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="currentPage">Dashboard</strong></div>
+        <div class="topbar-right">
+          <span class="system-status"><i></i> Interface online</span>
+          <button class="icon-button" data-page="settings" aria-label="Settings">⚙</button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+
+        <!-- DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">YOUR INTELLIGENCE WORKSPACE</div>
+              <h1>Welcome to <span>AUCTORA.</span></h1>
+              <p class="muted">One workspace. Multiple possibilities.</p>
+            </div>
+            <div class="date-display" id="today"></div>
+          </div>
+
+          <div class="hero-panel">
+            <div class="hero-content">
+              <div class="eyebrow gold">A NEW WAY TO WORK</div>
+              <h2>Your personal<br>intelligence layer.</h2>
+              <p>Think, organize, research and manage your work from one intelligent workspace.</p>
+              <button class="primary-button" data-page="assistant">Open AI Assistant <span>→</span></button>
+            </div>
+            <div class="hero-orbit">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="orbit-core">A</div>
+              <span class="orbit-label">AUCTORA INTELLIGENCE</span>
             </div>
           </div>
 
-          <div class="card">
-            <div class="section-heading"><h2>Recent Activity</h2><span class="small-label">WORKSPACE</span></div>
-            <div class="activity-list" id="activityList">
-              <div class="activity"><div class="activity-icon">✧</div><div><div class="activity-text">AUCTORA workspace initialized</div><div class="activity-time">Just now</div></div></div>
-              <div class="activity"><div class="activity-icon">▤</div><div><div class="activity-text">Task management module ready</div><div class="activity-time">System</div></div></div>
-              <div class="activity"><div class="activity-icon">◇</div><div><div class="activity-text">AI architecture planned for integration</div><div class="activity-time">System</div></div></div>
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">OVERVIEW</div>
+              <h2>Your workspace</h2>
             </div>
           </div>
-        </div>
-      </section>
 
-      <section class="page" id="assistant">
-        <div class="eyebrow">INTELLIGENCE</div><h1>AI Assistant</h1>
-        <p class="subtitle">A central interface for interacting with your personal AI system.</p>
-        <div class="card" style="margin-top:25px">
-          <h2>New conversation</h2>
-          <textarea id="assistantPrompt" placeholder="Write your request..." style="margin-top:20px"></textarea>
-          <div class="assistant-actions"><span class="hint">Model integration pending</span><button class="primary" id="sendAssistant">Submit request ↗</button></div>
-          <div class="notice" id="assistantPageNotice">No AI provider is connected yet.</div>
-        </div>
-      </section>
-
-      <section class="page" id="tasks">
-        <div class="eyebrow">PRODUCTIVITY</div><h1>Task Management</h1>
-        <p class="subtitle">Organize work, track priorities and manage your daily objectives.</p>
-        <div class="card" style="margin-top:25px">
-          <div class="section-heading"><h2>Your tasks</h2><span class="small-label">LOCAL DEMO STORAGE</span></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="taskInput" placeholder="Enter a task..." style="flex:1;min-width:180px;background:#14161a;border:1px solid #303238;padding:12px;color:white">
-            <button class="primary" id="addTask">Add task +</button>
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span class="stat-icon">✧</span>
+              <span class="stat-label">AI conversations</span>
+              <strong id="conversationCount">0</strong>
+              <small>On this device</small>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon">☷</span>
+              <span class="stat-label">Your tasks</span>
+              <strong id="dashboardTaskCount">0</strong>
+              <small>Saved tasks</small>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon">◇</span>
+              <span class="stat-label">AI agents</span>
+              <strong>04</strong>
+              <small>Available modules</small>
+            </article>
+            <article class="stat-card">
+              <span class="stat-icon">▤</span>
+              <span class="stat-label">Documents</span>
+              <strong>00</strong>
+              <small>Local preview</small>
+            </article>
           </div>
-          <div id="taskList" style="margin-top:20px"></div>
-        </div>
-      </section>
 
-      <section class="page" id="research">
-        <div class="eyebrow">KNOWLEDGE</div><h1>Research</h1>
-        <p class="subtitle">A future workspace for structured research, source analysis and intelligent discovery.</p>
-        <div class="empty-state">Research Agent module — planned for the next development phase.</div>
-      </section>
+          <div class="dashboard-grid">
+            <article class="panel activity-panel">
+              <div class="panel-heading">
+                <div><div class="eyebrow">RECENT</div><h3>Workspace activity</h3></div>
+                <span class="subtle-label">LOCAL</span>
+              </div>
+              <div id="activityList" class="activity-list">
+                <div class="empty-state">Your recent activity will appear here.</div>
+              </div>
+            </article>
 
-      <section class="page" id="documents">
-        <div class="eyebrow">DOCUMENT INTELLIGENCE</div><h1>Documents</h1>
-        <p class="subtitle">A workspace for document analysis, summaries and knowledge extraction.</p>
-        <div class="empty-state">Document processing and secure file storage will be implemented in a later phase.</div>
-      </section>
+            <article class="panel quick-panel">
+              <div class="panel-heading">
+                <div><div class="eyebrow">QUICK ACCESS</div><h3>Explore AUCTORA</h3></div>
+              </div>
+              <button class="quick-link" data-page="assistant"><span>✧</span><div><strong>AI Assistant</strong><small>Start a conversation</small></div><b>→</b></button>
+              <button class="quick-link" data-page="research"><span>⌕</span><div><strong>Research</strong><small>Explore ideas and topics</small></div><b>→</b></button>
+              <button class="quick-link" data-page="tasks"><span>☷</span><div><strong>Task Manager</strong><small>Organize your work</small></div><b>→</b></button>
+            </article>
+          </div>
+        </section>
 
-      <section class="page" id="agents">
-        <div class="eyebrow">AUTONOMOUS SYSTEMS</div><h1>AI Agents</h1>
-        <p class="subtitle">Specialized AI agents designed to perform different types of work.</p>
-        <div class="module-grid">
-          <div class="module-card"><span class="nav-icon">✧</span><strong>Personal Agent</strong><p>Personal assistance and everyday productivity.</p></div>
-          <div class="module-card"><span class="nav-icon">⌕</span><strong>Research Agent</strong><p>Research, information gathering and analysis.</p></div>
-          <div class="module-card"><span class="nav-icon">▧</span><strong>Document Agent</strong><p>Document understanding and extraction.</p></div>
-        </div>
-      </section>
+        <!-- AI ASSISTANT -->
+        <section class="page" id="page-assistant">
+          <div class="page-heading">
+            <div><div class="eyebrow">AUCTORA INTELLIGENCE</div><h1>AI Assistant</h1><p class="muted">Your central space for ideas, questions and instructions.</p></div>
+          </div>
+          <div class="assistant-layout">
+            <div class="assistant-intro">
+              <div class="assistant-symbol">✧</div>
+              <h2>What can I help you with?</h2>
+              <p class="muted">Ask questions, develop ideas or plan your next project.</p>
+            </div>
+            <div class="chat-window" id="chatWindow">
+              <div class="chat-message assistant-message">
+                <div class="message-avatar">A</div>
+                <div><strong>AUCTORA</strong><p>Hello. This is the AUCTORA interface preview. Connect a secure AI server to enable real AI conversations.</p></div>
+              </div>
+            </div>
+            <form class="prompt-box" id="assistantForm">
+              <textarea id="prompt" rows="2" placeholder="Message AUCTORA..." required></textarea>
+              <div class="prompt-footer">
+                <span>AI connection not configured</span>
+                <button class="primary-button" type="submit" id="sendPrompt">Send ↗</button>
+              </div>
+            </form>
+            <div class="notice" id="assistantNotice" role="status">Preview mode: messages are not sent to an AI model.</div>
+          </div>
+        </section>
 
-      <section class="page" id="workflows">
-        <div class="eyebrow">AUTOMATION</div><h1>Workflows</h1>
-        <p class="subtitle">Connect tasks into repeatable processes with human approval for important actions.</p>
-        <div class="empty-state">Workflow builder — planned module.</div>
-      </section>
+        <!-- TASKS -->
+        <section class="page" id="page-tasks">
+          <div class="page-heading"><div><div class="eyebrow">PRODUCTIVITY</div><h1>Tasks</h1><p class="muted">Keep your work organized.</p></div></div>
+          <div class="panel task-panel">
+            <form id="taskForm" class="task-form">
+              <input id="taskInput" type="text" placeholder="Add a new task..." maxlength="160" required>
+              <button class="primary-button" type="submit">Add task +</button>
+            </form>
+            <div class="task-toolbar"><h3>Your tasks</h3><span id="taskCount">0 tasks</span></div>
+            <div id="taskList" class="task-list"><div class="empty-state">No tasks yet. Add your first task above.</div></div>
+          </div>
+        </section>
 
-      <section class="page" id="memory">
-        <div class="eyebrow">PERSONAL CONTEXT</div><h1>Memory</h1>
-        <p class="subtitle">A future controlled memory system for preferences, projects and useful context.</p>
-        <div class="empty-state">Personal memory storage — planned module.</div>
-      </section>
+        <!-- RESEARCH -->
+        <section class="page" id="page-research">
+          <div class="page-heading"><div><div class="eyebrow">KNOWLEDGE</div><h1>Research</h1><p class="muted">A dedicated space for discovery and analysis.</p></div></div>
+          <div class="module-grid">
+            <article class="module-card"><span>⌕</span><h3>Topic research</h3><p>Explore a topic and organize useful findings.</p><small>AI connection required</small></article>
+            <article class="module-card"><span>▤</span><h3>Source analysis</h3><p>Review and compare information sources.</p><small>Coming in a future module</small></article>
+            <article class="module-card"><span>◇</span><h3>Research reports</h3><p>Turn research into structured reports.</p><small>Coming in a future module</small></article>
+          </div>
+        </section>
 
-      <section class="page" id="settings">
-        <div class="eyebrow">CONFIGURATION</div><h1>Settings</h1>
-        <p class="subtitle">Manage your workspace and prepare the platform for AI provider integration.</p>
-        <div class="module-grid">
-          <div class="module-card"><span class="nav-icon">◈</span><strong>AI Providers</strong><p>Provider configuration will be added through secure server-side settings.</p></div>
-          <div class="module-card"><span class="nav-icon">♙</span><strong>Account</strong><p>Account and authentication module planned.</p></div>
-          <div class="module-card"><span class="nav-icon">⚙</span><strong>Preferences</strong><p>Workspace preferences and interface settings.</p></div>
-        </div>
-      </section>
-    </div>
-  </main>
-</div>
+        <!-- DOCUMENTS -->
+        <section class="page" id="page-documents">
+          <div class="page-heading"><div><div class="eyebrow">YOUR FILES</div><h1>Documents</h1><p class="muted">A future home for document analysis and knowledge.</p></div></div>
+          <div class="panel empty-panel"><div class="empty-symbol">▤</div><h3>Document workspace</h3><p>Document uploads, summaries and analysis will be added when secure file storage is connected.</p></div>
+        </section>
 
-<script>
-"use strict";
+        <!-- AGENTS -->
+        <section class="page" id="page-agents">
+          <div class="page-heading"><div><div class="eyebrow">AUTONOMOUS INTELLIGENCE</div><h1>AI Agents</h1><p class="muted">Specialized agents for different types of work.</p></div></div>
+          <div class="module-grid">
+            <article class="module-card"><span>⌕</span><h3>Research Agent</h3><p>Research and organize information.</p><small>Planned module</small></article>
+            <article class="module-card"><span>▤</span><h3>Document Agent</h3><p>Understand and process documents.</p><small>Planned module</small></article>
+            <article class="module-card"><span>⌘</span><h3>Workflow Agent</h3><p>Assist with repeatable workflows.</p><small>Planned module</small></article>
+            <article class="module-card"><span>◇</span><h3>Personal Agent</h3><p>Help manage everyday work.</p><small>Planned module</small></article>
+          </div>
+        </section>
 
-const pages = document.querySelectorAll(".page");
-const navItems = document.querySelectorAll(".nav-item");
-const currentPage = document.getElementById("currentPage");
+        <!-- WORKFLOWS -->
+        <section class="page" id="page-workflows">
+          <div class="page-heading"><div><div class="eyebrow">AUTOMATION</div><h1>Workflows</h1><p class="muted">Design repeatable processes and automate work.</p></div></div>
+          <div class="panel empty-panel"><div class="empty-symbol">⌘</div><h3>Your workflows start here</h3><p>Workflow creation and execution will be enabled after the server and approval system are implemented.</p></div>
+        </section>
 
-function openPage(pageId) {
-  pages.forEach(page => page.classList.toggle("active", page.id === pageId));
-  navItems.forEach(item => item.classList.toggle("active", item.dataset.page === pageId));
-  const active = [...navItems].find(item => item.dataset.page === pageId);
-  currentPage.textContent = active ? active.innerText.trim() : "Dashboard";
-}
+        <!-- MEMORY -->
+        <section class="page" id="page-memory">
+          <div class="page-heading"><div><div class="eyebrow">PERSONAL CONTEXT</div><h1>Memory</h1><p class="muted">A future space for user-controlled AI memory.</p></div></div>
+          <div class="panel empty-panel"><div class="empty-symbol">▧</div><h3>Your AI memory</h3><p>Memory will be stored securely with controls to review, edit and delete saved information.</p></div>
+        </section>
 
-navItems.forEach(item => {
-  item.addEventListener("click", () => openPage(item.dataset.page));
-});
+        <!-- INTEGRATIONS -->
+        <section class="page" id="page-integrations">
+          <div class="page-heading"><div><div class="eyebrow">CONNECTED SERVICES</div><h1>Integrations</h1><p class="muted">Connect the tools you use every day.</p></div></div>
+          <div class="module-grid">
+            <article class="module-card"><span>✉</span><h3>Email</h3><p>Connect an email service.</p><small>Not connected</small></article>
+            <article class="module-card"><span>▦</span><h3>Calendar</h3><p>Manage events and schedules.</p><small>Not connected</small></article>
+            <article class="module-card"><span>☁</span><h3>Cloud storage</h3><p>Access supported file services.</p><small>Not connected</small></article>
+          </div>
+        </section>
 
-document.querySelectorAll(".module-card").forEach(card => {
-  card.addEventListener("click", () => {
-    const name = card.querySelector("strong")?.textContent;
-    if (name) alert(name + " is planned for a future development phase.");
-  });
-});
+        <!-- ANALYTICS -->
+        <section class="page" id="page-analytics">
+          <div class="page-heading"><div><div class="eyebrow">INSIGHTS</div><h1>Analytics</h1><p class="muted">Understand your activity and usage.</p></div></div>
+          <div class="stats-grid">
+            <article class="stat-card"><span class="stat-label">Conversations</span><strong id="analyticsConversations">0</strong><small>Local preview</small></article>
+            <article class="stat-card"><span class="stat-label">Tasks created</span><strong id="analyticsTasks">0</strong><small>Local preview</small></article>
+          </div>
+          <div class="panel empty-panel"><h3>Advanced analytics</h3><p>Usage charts, agent performance and workspace insights will require server-side event tracking.</p></div>
+        </section>
 
-document.getElementById("today").textContent =
-  new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date());
+        <!-- SETTINGS -->
+        <section class="page" id="page-settings">
+          <div class="page-heading"><div><div class="eyebrow">PREFERENCES</div><h1>Settings</h1><p class="muted">Manage your workspace preferences.</p></div></div>
+          <div class="panel settings-panel">
+            <div class="setting-row"><div><strong>Application</strong><p>Product name</p></div><span>AUCTORA</span></div>
+            <div class="setting-row"><div><strong>Environment</strong><p>Current deployment</p></div><span>GitHub Pages preview</span></div>
+            <div class="setting-row"><div><strong>AI provider</strong><p>Model connection</p></div><span class="status-pending">Not connected</span></div>
+            <div class="setting-row"><div><strong>Data storage</strong><p>Task data in this preview</p></div><span>Browser storage</span></div>
+          </div>
+        </section>
 
-function showAIMessage(id) {
-  const box = document.getElementById(id);
-  box.textContent = "The interface received your request, but no AI backend is connected yet. AI integration is the next development phase.";
-}
-
-document.getElementById("sendPrompt").addEventListener("click", () => {
-  const value = document.getElementById("prompt").value.trim();
-  if (!value) {
-    document.getElementById("assistantNotice").textContent = "Please enter a request first.";
-    return;
-  }
-  showAIMessage("assistantNotice");
-});
-
-document.getElementById("sendAssistant").addEventListener("click", () => {
-  const value = document.getElementById("assistantPrompt").value.trim();
-  document.getElementById("assistantPageNotice").textContent = value
-    ? "Your request is ready, but an AI provider must be connected before it can be processed."
-    : "Please enter a request first.";
-});
-
-let tasks = [];
-try {
-  tasks = JSON.parse(localStorage.getItem("auctora_tasks") || "[]");
-  if (!Array.isArray(tasks)) tasks = [];
-} catch {
-  tasks = [];
-}
-
-function saveTasks() {
-  try {
-    localStorage.setItem("auctora_tasks", JSON.stringify(tasks));
-  } catch {
-    alert("Your browser could not save this task.");
-  }
-}
-
-function renderTasks() {
-  const list = document.getElementById("taskList");
-  list.replaceChildren();
-
-  tasks.forEach((task, index) => {
-    const row = document.createElement("div");
-    row.style.cssText = "display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #25282e";
-
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = task.done;
-    checkbox.addEventListener("change", () => {
-      tasks[index].done = checkbox.checked;
-      saveTasks();
-      renderTasks();
-    });
-
-    const label = document.createElement("span");
-    label.textContent = task.text;
-    label.style.cssText = "flex:1;font-size:13px;color:" + (task.done ? "#777980" : "#eeeae2");
-    if (task.done) label.style.textDecoration = "line-through";
-
-    const remove = document.createElement("button");
-    remove.textContent = "Remove";
-    remove.style.cssText = "background:none;border:0;color:#b58d69;font-size:11px";
-    remove.addEventListener("click", () => {
-      tasks.splice(index, 1);
-      saveTasks();
-      renderTasks();
-    });
-
-    row.append(checkbox, label, remove);
-    list.append(row);
-  });
-
-  document.getElementById("taskCount").textContent = tasks.filter(task => !task.done).length;
-}
-
-document.getElementById("addTask").addEventListener("click", () => {
-  const input = document.getElementById("taskInput");
-  const text = input.value.trim();
-  if (!text) return;
-  tasks.push({ text, done: false });
-  input.value = "";
-  saveTasks();
-  renderTasks();
-});
-
-document.getElementById("taskInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") document.getElementById("addTask").click();
-});
-
-renderTasks();
-</script>
+        <footer class="footer">
+          <span>© 2026 AUCTORA</span>
+          <span>INTELLIGENCE, ORGANIZED.</span>
+        </footer>
+      </div>
+    </main>
+  </div>
 </body>
 </html>
