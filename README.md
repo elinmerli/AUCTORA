@@ -1,112 +1,84 @@
 
 # AUCTORA
 
-AUCTORA is an international AI platform concept designed as a modular personal intelligence workspace.
+AUCTORA is a modular AI workspace designed for personal productivity,
+research, document intelligence, task management and business workflows.
 
-## Vision
+## Architecture
 
-A unified environment for:
-- AI assistance and conversations
-- Specialized AI agents
-- Research and knowledge discovery
-- Document analysis
-- Task management
-- Workflow automation
-- Personal memory
-- Integrations
-- Analytics
-- Business productivity
+- Frontend: HTML, CSS and JavaScript modules
+- Static hosting: GitHub Pages
+- Backend: Cloudflare Workers
+- Database and authentication: Supabase
+- AI provider: Anthropic Claude API
+- Billing: Stripe Checkout and Stripe Billing
 
-## Current version
+## Project structure
 
-Version: 1.0.0  
-Stage: Frontend preview  
-Hosting: GitHub Pages
+```text
+AUCTORA/
+├── index.html
+├── styles.css
+├── config.js
+├── backend.js
+├── script.js
+├── favicon.svg
+├── README.md
+├── backend/
+│   ├── package.json
+│   ├── wrangler.toml
+│   └── src/
+└── database/
+    └── schema.sql
+```
 
-## Project files
+## Security
 
-| File | Purpose |
-|---|---|
-| index.html | Application structure |
-| styles.css | Interface design |
-| config.js | Application configuration |
-| backend.js | Backend communication layer |
-| script.js | Navigation and interface logic |
-| README.md | Project documentation |
+- Never put API keys in frontend files.
+- Keep provider secrets in server-side environment variables.
+- Verify authentication on every protected API request.
+- Verify Stripe webhook signatures.
+- Do not trust subscription status supplied by the browser.
+- Use database row-level security.
+- Validate and limit user input.
+- Require explicit approval for sensitive actions.
 
-## Design
+## Development status
 
-- Dark graphite interface
-- Restrained gold accents
-- Gold, blue and purple AI agent identities
-- Colored activity indicators
-- Modular dashboard layout
-- Responsive sidebar and navigation
+The frontend is a preview until the backend is deployed and configured.
 
-## Current functionality
+Authentication, AI responses, persistent data and real billing require
+external service configuration.
 
-- Navigation between workspace sections
-- Local task creation and deletion
-- Local task completion tracking
-- Activity history
-- Workspace counters
-- Assistant interface preview
-- Agent navigation
-- Workflow draft creation
+## Billing
 
-## Important limitations
+The initial subscription model is:
 
-This repository currently contains a frontend preview.
+| Plan | Demonstration price |
+|---|---:|
+| Free | €0/month |
+| Pro | €10/month |
+| Business | €30/month |
 
-The following capabilities require a secure backend:
-- Real AI model responses
-- User registration and authentication
-- Persistent cloud storage
-- AI agent execution
-- Document uploads and analysis
-- Workflow execution
-- External integrations
-- Billing and subscriptions
-- Usage analytics
+These are proposed prices, not an active commercial offer.
 
-Never place private API keys or passwords in frontend files.
+Stripe test mode must be used before any real payment integration.
+Never store card numbers or payment credentials in AUCTORA.
 
-## Planned architecture
+## Deployment
 
-The future platform will use a modular architecture with:
-- Secure server-side AI provider integration
-- Authentication and user profiles
-- Database and workspace isolation
-- Agent orchestration
-- Approval and permission controls
-- Document processing
-- Workflow execution
-- Usage monitoring
-- Audit logging
+1. Publish the frontend through GitHub Pages.
+2. Deploy the backend separately.
+3. Configure server-side environment variables.
+4. Configure Supabase authentication and database policies.
+5. Configure the Anthropic API on the backend.
+6. Configure Stripe test products and prices.
+7. Register and verify Stripe webhooks.
+8. Set the frontend API base URL.
+9. Test authentication, permissions, AI requests and billing.
+10. Review security before production deployment.
 
-## Development roadmap
+## Important
 
-### Phase 1 — Frontend
-Build and validate the application interface.
-
-### Phase 2 — Backend foundation
-Add secure authentication, database and server-side API routes.
-
-### Phase 3 — AI integration
-Connect the selected AI provider through a protected server.
-
-### Phase 4 — Agents and tasks
-Implement real task execution and specialized agents.
-
-### Phase 5 — Documents and research
-Add file processing, research tools and persistent memory.
-
-### Phase 6 — Workflows and integrations
-Build automation and connected services.
-
-### Phase 7 — Business platform
-Add team workspaces, analytics and subscription infrastructure.
-
----
-
-AUCTORA — Intelligence, connected.
+A successful frontend deployment does not mean that the backend,
+authentication, AI provider or payment processing is operational.
