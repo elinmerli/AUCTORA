@@ -1,21 +1,15 @@
 
-const DEFAULT_CONFIG = {
+export const AUCTORA_CONFIG = Object.freeze({
   appName: "AUCTORA",
-  version: "1.1.0",
-  environment: "development",
+  version: "2.0.0",
+  environment: "preview",
 
+  // После публикации сервера сюда добавляется его HTTPS-адрес.
+  // Например: https://api.example.workers.dev
   apiBaseUrl: "",
 
-  ai: {
-    primaryProvider: "anthropic",
-    primaryModel: "claude",
-    fallbackProvider: null,
-    streamingEnabled: true,
-    maxRetries: 2
-  },
-
   features: {
-    dashboard: true,
+    authentication: true,
     assistant: true,
     agents: true,
     tasks: true,
@@ -25,77 +19,61 @@ const DEFAULT_CONFIG = {
     memory: true,
     integrations: true,
     analytics: true,
-    notifications: true,
-    workspaces: true,
-    developerApi: false
+    billing: true
   },
 
   limits: {
-    maxTaskLength: 160,
-    maxStoredTasks: 200,
-    maxStoredActivity: 50,
     maxMessageLength: 12000,
-    maxFileSizeMB: 20,
-    requestTimeout: 30000
+    maxTaskLength: 160,
+    maxTasks: 200,
+    maxActivity: 50,
+    maxFileSizeMB: 20
   },
 
   storage: {
     prefix: "auctora_",
+    preferences: "preferences",
     tasks: "tasks",
     activity: "activity",
-    preferences: "preferences",
-    conversations: "conversations"
+    conversations: "conversations",
+    activeConversation: "active_conversation",
+    theme: "theme"
   },
 
-  security: {
-    useSecureCookies: true,
-    requireServerAuthentication: true,
-    allowClientApiKeys: false
+  plans: {
+    free: {
+      name: "Free",
+      price: 0,
+      currency: "EUR",
+      interval: "month"
+    },
+    pro: {
+      name: "Pro",
+      price: 10,
+      currency: "EUR",
+      interval: "month"
+    },
+    business: {
+      name: "Business",
+      price: 30,
+      currency: "EUR",
+      interval: "month"
+    }
   },
 
   interface: {
-    defaultTheme: "dark",
-    accentColor: "gold",
     language: "en",
-    animations: true
+    theme: "dark",
+    accent: "gold"
   }
-};
+});
 
-function validateConfig(config) {
-  if (!config.appName || !config.version) {
-    throw new Error("AUCTORA configuration is incomplete.");
-  }
-
-  if (
-    config.apiBaseUrl &&
-    !/^https?:\/\//i.test(config.apiBaseUrl)
-  ) {
-    throw new Error("Invalid API base URL.");
-  }
-
-  if (config.security.allowClientApiKeys) {
-    throw new Error(
-      "Client-side API keys are not permitted."
-    );
-  }
-
-  return true;
+export function getStorageKey(name) {
+  return `${AUCTORA_CONFIG.storage.prefix}${name}`;
 }
 
-validateConfig(DEFAULT_CONFIG);
-
-export const AUCTORA_CONFIG = Object.freeze(
-  DEFAULT_CONFIG
-);
-
-export function isFeatureEnabled(featureName) {
-  return AUCTORA_CONFIG.features[featureName] === true;
-}
-
-export function getConfigValue(path) {
-  return path
-    .split(".")
-    .reduce((value, key) => value?.[key], AUCTORA_CONFIG);
+export function getPlan(planId) {
+  return AUCTORA_CONFIG.plans[planId] || null;
 }
 
 export default AUCTORA_CONFIG;
