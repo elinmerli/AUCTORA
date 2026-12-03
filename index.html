@@ -6,17 +6,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
   <meta name="description" content="AUCTORA — Your personal AI intelligence platform.">
+  <meta name="color-scheme" content="dark">
   <title>AUCTORA — Intelligence Command Center</title>
+
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="./styles.css">
+
+  <script type="module" src="./script.js"></script>
 </head>
+
 <body>
   <div class="app-shell">
 
-    <aside class="sidebar">
-      <a class="brand" href="#" data-page="dashboard">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" data-page="dashboard">
         <span class="brand-mark">A</span>
         <span class="brand-name">AUCTORA</span>
       </a>
@@ -24,231 +31,749 @@
       <div class="workspace-switcher">
         <div class="workspace-avatar">A</div>
         <div class="workspace-info">
-          <strong>Personal Workspace</strong>
-          <span>Free workspace</span>
+          <strong id="workspace-name">Personal Workspace</strong>
+          <small id="workspace-plan">Free Plan</small>
         </div>
-        <span class="switch-arrow">⌄</span>
+        <button class="icon-button" id="workspace-menu-button" aria-label="Workspace menu">⌄</button>
       </div>
 
       <div class="sidebar-label">WORKSPACE</div>
-      <nav class="main-nav">
-        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">◈</span> Overview</button>
-        <button class="nav-item" data-page="assistant"><span class="nav-icon">✳</span> AI Assistant</button>
-        <button class="nav-item" data-page="agents"><span class="nav-icon">◎</span> AI Agents <span class="nav-count">3</span></button>
-        <button class="nav-item" data-page="tasks"><span class="nav-icon">▤</span> Tasks</button>
-        <button class="nav-item" data-page="research"><span class="nav-icon">⌕</span> Research</button>
-        <button class="nav-item" data-page="documents"><span class="nav-icon">▧</span> Documents</button>
-        <button class="nav-item" data-page="workflows"><span class="nav-icon">⌘</span> Workflows</button>
+      <nav class="main-navigation" aria-label="Main navigation">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">⌂</span><span>Overview</span>
+        </button>
+        <button class="nav-item" data-page="assistant">
+          <span class="nav-icon">✳</span><span>AI Assistant</span>
+        </button>
+        <button class="nav-item" data-page="agents">
+          <span class="nav-icon">◈</span><span>AI Agents</span>
+          <span class="nav-count" id="agents-count">3</span>
+        </button>
+        <button class="nav-item" data-page="tasks">
+          <span class="nav-icon">☷</span><span>Tasks</span>
+        </button>
+        <button class="nav-item" data-page="research">
+          <span class="nav-icon">⌕</span><span>Research</span>
+        </button>
+        <button class="nav-item" data-page="documents">
+          <span class="nav-icon">▤</span><span>Documents</span>
+        </button>
+        <button class="nav-item" data-page="workflows">
+          <span class="nav-icon">⌘</span><span>Workflows</span>
+        </button>
+        <button class="nav-item" data-page="memory">
+          <span class="nav-icon">◉</span><span>Memory</span>
+        </button>
       </nav>
 
-      <div class="sidebar-label secondary-label">INTELLIGENCE</div>
-      <nav class="main-nav">
-        <button class="nav-item" data-page="memory"><span class="nav-icon">◉</span> Memory</button>
-        <button class="nav-item" data-page="integrations"><span class="nav-icon">⌬</span> Integrations</button>
-        <button class="nav-item" data-page="analytics"><span class="nav-icon">▥</span> Analytics</button>
+      <div class="sidebar-label">MANAGEMENT</div>
+      <nav class="main-navigation" aria-label="Management">
+        <button class="nav-item" data-page="integrations">
+          <span class="nav-icon">⛓</span><span>Integrations</span>
+        </button>
+        <button class="nav-item" data-page="analytics">
+          <span class="nav-icon">▥</span><span>Analytics</span>
+        </button>
+        <button class="nav-item" data-page="billing">
+          <span class="nav-icon">◇</span><span>Billing & Plans</span>
+        </button>
       </nav>
 
       <div class="sidebar-bottom">
-        <div class="upgrade-card">
-          <div class="upgrade-icon">✦</div>
-          <strong>Unlock the full potential</strong>
-          <p>Explore advanced AI capabilities with AUCTORA Pro.</p>
-          <button class="upgrade-button" data-page="settings">Explore Pro <span>↗</span></button>
-        </div>
-
-        <button class="nav-item settings-link" data-page="settings">
-          <span class="nav-icon">⚙</span> Settings
+        <button class="nav-item" data-page="settings">
+          <span class="nav-icon">⚙</span><span>Settings</span>
         </button>
-
-        <div class="user-profile">
-          <div class="profile-avatar">U</div>
-          <div class="profile-info">
-            <strong>Your Account</strong>
-            <span>Personal plan</span>
+        <div class="sidebar-help">
+          <div class="help-icon">?</div>
+          <div>
+            <strong>Need assistance?</strong>
+            <small>Visit our help center</small>
           </div>
-          <span class="profile-menu">•••</span>
+          <button class="icon-button" data-action="help" aria-label="Help">↗</button>
         </div>
+        <button class="account-button" id="account-button">
+          <div class="user-avatar" id="sidebar-avatar">G</div>
+          <div class="account-details">
+            <strong id="sidebar-user-name">Guest User</strong>
+            <small id="sidebar-user-email">Not signed in</small>
+          </div>
+          <span>···</span>
+        </button>
       </div>
     </aside>
 
-    <main class="main-content">
+    <!-- MAIN AREA -->
+    <main class="main-area">
       <header class="topbar">
-        <div class="breadcrumb">
-          <span>Workspace</span><span class="breadcrumb-divider">/</span>
-          <strong id="current-page-name">Overview</strong>
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu-button" id="mobile-menu-button" aria-label="Open menu">☰</button>
+          <div class="breadcrumb">
+            <span>AUCTORA</span><span class="breadcrumb-divider">/</span>
+            <strong id="current-page-name">Overview</strong>
+          </div>
         </div>
+
         <div class="topbar-actions">
-          <div class="system-status"><span class="status-dot"></span> All systems operational</div>
-          <button class="icon-button" aria-label="Search" id="search-button">⌕</button>
-          <button class="icon-button notification-button" aria-label="Notifications">♧<i></i></button>
-          <div class="topbar-divider"></div>
-          <div class="topbar-avatar">U</div>
+          <div class="system-status">
+            <span class="status-dot"></span>
+            <span id="system-status-text">Preview environment</span>
+          </div>
+          <button class="icon-button search-button" id="search-button" aria-label="Search">⌕</button>
+          <button class="icon-button notification-button" id="notification-button" aria-label="Notifications">
+            ♧<span class="notification-indicator"></span>
+          </button>
+          <button class="topbar-avatar" id="topbar-account-button" aria-label="Account">G</button>
         </div>
       </header>
 
-      <div class="page-content">
+      <div class="page-container">
 
-        <section class="page-section active" id="page-dashboard">
-          <div class="welcome-row">
+        <!-- DASHBOARD -->
+        <section class="page-section active" id="page-dashboard" data-page-section="dashboard">
+          <div class="page-heading">
             <div>
-              <div class="eyebrow"><span class="eyebrow-line"></span> YOUR INTELLIGENCE COMMAND CENTER</div>
-              <h1>Good afternoon<span class="gold-period">.</span></h1>
-              <p class="welcome-subtitle">Your ideas, your work, your intelligence — all in one place.</p>
+              <div class="eyebrow">INTELLIGENCE COMMAND CENTER</div>
+              <h1>Good to have you here<span class="gold-period">.</span></h1>
+              <p>Your intelligent workspace for thinking, creating and executing.</p>
             </div>
-            <div class="date-display"><span class="date-icon">◷</span><span id="current-date">YOUR WORKSPACE</span></div>
+            <div class="heading-date" id="current-date">Today</div>
           </div>
 
-          <section class="command-panel">
-            <div class="command-heading">
-              <div class="command-symbol">✳</div>
-              <div>
-                <span class="panel-kicker">AUCTORA INTELLIGENCE</span>
-                <h2>What would you like to accomplish?</h2>
+          <div class="dashboard-metrics">
+            <article class="metric-card">
+              <div class="metric-top">
+                <span>Active Agents</span><span class="metric-symbol">◈</span>
               </div>
-              <span class="command-model">AI COMMAND CENTER <span class="model-dot"></span></span>
-            </div>
-            <form class="command-form" id="command-form">
-              <textarea id="command-input" rows="1" placeholder="Ask anything, start a task, or describe what you need..."></textarea>
-              <div class="command-tools">
-                <div class="command-shortcuts">
-                  <button type="button" class="tool-button" id="attach-button">＋ <span>Attach</span></button>
-                  <button type="button" class="tool-button" id="mode-button">◈ <span>Standard mode</span></button>
-                </div>
-                <button class="send-button" type="submit">Run command <span>↗</span></button>
+              <div class="metric-value" id="stat-agents">0</div>
+              <div class="metric-description">Agents currently available</div>
+            </article>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span>Completed Tasks</span><span class="metric-symbol">✓</span>
               </div>
-            </form>
-            <div class="suggestion-row">
-              <span>TRY:</span>
-              <button type="button" class="suggestion" data-prompt="Research the latest developments in artificial intelligence">Research a topic</button>
-              <button type="button" class="suggestion" data-prompt="Help me organize my priorities and tasks">Organize my work</button>
-              <button type="button" class="suggestion" data-prompt="Create a structured project plan">Create a project plan</button>
-            </div>
-          </section>
-
-          <div class="section-heading">
-            <div><span class="panel-kicker">YOUR AI WORKFORCE</span><h2>Active Agents</h2></div>
-            <button class="text-link" data-page="agents">View all agents <span>→</span></button>
-          </div>
-
-          <div class="agent-grid">
-            <article class="agent-card agent-gold">
-              <div class="agent-card-top"><div class="agent-icon">⌕</div><span class="agent-status"><i></i> Ready</span></div>
-              <h3>Research Agent</h3>
-              <p>Research, discover and synthesize information from multiple sources.</p>
-              <div class="agent-card-bottom"><span class="agent-category">RESEARCH</span><button class="agent-open" data-agent="Research Agent">↗</button></div>
+              <div class="metric-value" id="stat-tasks">0</div>
+              <div class="metric-description">Tasks completed in your workspace</div>
             </article>
-            <article class="agent-card agent-blue">
-              <div class="agent-card-top"><div class="agent-icon">◈</div><span class="agent-status"><i></i> Ready</span></div>
-              <h3>Productivity Agent</h3>
-              <p>Organize your work, manage priorities and structure your day.</p>
-              <div class="agent-card-bottom"><span class="agent-category">PRODUCTIVITY</span><button class="agent-open" data-agent="Productivity Agent">↗</button></div>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span>Documents</span><span class="metric-symbol">▤</span>
+              </div>
+              <div class="metric-value" id="stat-documents">0</div>
+              <div class="metric-description">Documents in your workspace</div>
             </article>
-            <article class="agent-card agent-purple">
-              <div class="agent-card-top"><div class="agent-icon">⌘</div><span class="agent-status"><i></i> Ready</span></div>
-              <h3>Business Analyst</h3>
-              <p>Analyze information, identify patterns and support decisions.</p>
-              <div class="agent-card-bottom"><span class="agent-category">ANALYTICS</span><button class="agent-open" data-agent="Business Analyst">↗</button></div>
+            <article class="metric-card">
+              <div class="metric-top">
+                <span>Workflows</span><span class="metric-symbol">⌘</span>
+              </div>
+              <div class="metric-value" id="stat-workflows">0</div>
+              <div class="metric-description">Automations created</div>
             </article>
           </div>
 
           <div class="dashboard-grid">
-            <section class="panel quick-launch-panel">
-              <div class="panel-heading"><div><span class="panel-kicker">GET THINGS DONE</span><h2>Quick Launch</h2></div><span class="heading-mark">✦</span></div>
-              <div class="launch-list">
-                <button class="launch-item" data-page="research"><span class="launch-icon launch-gold">⌕</span><span><strong>Deep Research</strong><small>Explore topics and discover insights</small></span><span class="launch-arrow">↗</span></button>
-                <button class="launch-item" data-page="documents"><span class="launch-icon launch-blue">▧</span><span><strong>Document Analysis</strong><small>Understand and extract key information</small></span><span class="launch-arrow">↗</span></button>
-                <button class="launch-item" data-page="workflows"><span class="launch-icon launch-purple">⌘</span><span><strong>Build a Workflow</strong><small>Design a repeatable process</small></span><span class="launch-arrow">↗</span></button>
-                <button class="launch-item" data-page="tasks"><span class="launch-icon launch-green">▤</span><span><strong>Manage Tasks</strong><small>Plan and track your progress</small></span><span class="launch-arrow">↗</span></button>
+            <section class="panel command-panel">
+              <div class="panel-heading">
+                <div>
+                  <div class="eyebrow">YOUR AI WORKSPACE</div>
+                  <h2>What would you like to accomplish?</h2>
+                  <p>Describe a task, ask a question or start a project.</p>
+                </div>
+                <span class="panel-status">AI COMMAND</span>
+              </div>
+
+              <form id="command-form">
+                <div class="command-input-wrapper">
+                  <textarea id="command-input" rows="3" maxlength="12000"
+                    placeholder="Ask AUCTORA anything or describe what you want to achieve..."
+                    aria-label="Describe your task"></textarea>
+                  <div class="command-tools">
+                    <div class="command-tool-group">
+                      <button type="button" class="tool-button" id="attach-button">＋ Attach</button>
+                      <button type="button" class="tool-button" id="mode-button">✳ AI Assistant</button>
+                    </div>
+                    <button class="send-button" type="submit" aria-label="Send command">↑</button>
+                  </div>
+                </div>
+              </form>
+
+              <div class="suggestion-heading">SUGGESTED COMMANDS</div>
+              <div class="suggestion-list">
+                <button class="suggestion" data-prompt="Research the latest developments in artificial intelligence.">
+                  <span>⌕</span> Research a topic <span class="suggestion-arrow">↗</span>
+                </button>
+                <button class="suggestion" data-prompt="Help me organize my priorities and create a task plan.">
+                  <span>☷</span> Organize my tasks <span class="suggestion-arrow">↗</span>
+                </button>
+                <button class="suggestion" data-prompt="Analyze this business idea and identify opportunities.">
+                  <span>◈</span> Analyze an idea <span class="suggestion-arrow">↗</span>
+                </button>
               </div>
             </section>
 
             <section class="panel activity-panel">
-              <div class="panel-heading"><div><span class="panel-kicker">WORKSPACE LOG</span><h2>Recent Activity</h2></div><button class="subtle-icon" aria-label="More activity">•••</button></div>
-              <div class="activity-list" id="activity-list">
-                <div class="activity-item"><span class="activity-icon activity-green">✓</span><div><strong>Workspace initialized</strong><p>Your AUCTORA workspace is ready.</p><time>Just now</time></div></div>
-                <div class="activity-item"><span class="activity-icon activity-gold">✦</span><div><strong>AI Command Center</strong><p>Your command interface is available.</p><time>Today</time></div></div>
-                <div class="activity-item"><span class="activity-icon activity-purple">⌘</span><div><strong>Agent workspace created</strong><p>Your AI workforce is ready to configure.</p><time>Today</time></div></div>
-                <div class="activity-item"><span class="activity-icon activity-blue">◈</span><div><strong>Workspace settings</strong><p>Personal workspace created.</p><time>Today</time></div></div>
+              <div class="panel-heading compact-heading">
+                <div>
+                  <div class="eyebrow">WORKSPACE LOG</div>
+                  <h2>Recent Activity</h2>
+                </div>
+                <button class="text-button" id="clear-activity">Clear all</button>
               </div>
-              <button class="activity-footer" id="clear-activity">Clear activity history</button>
+              <div class="activity-list" id="activity-list">
+                <div class="empty-state">
+                  <span class="empty-state-icon">◷</span>
+                  <strong>No activity yet</strong>
+                  <small>Your recent actions will appear here.</small>
+                </div>
+              </div>
             </section>
           </div>
 
-          <section class="panel overview-panel">
-            <div class="panel-heading"><div><span class="panel-kicker">YOUR WORKSPACE</span><h2>Intelligence Overview</h2></div><span class="overview-period">CURRENT SESSION</span></div>
-            <div class="overview-stats">
-              <div class="overview-stat"><span class="stat-label">TASKS CREATED</span><strong id="stat-tasks">0</strong><small>In this workspace</small></div>
-              <div class="overview-stat"><span class="stat-label">ACTIVE AGENTS</span><strong>3</strong><small>Available agents</small></div>
-              <div class="overview-stat"><span class="stat-label">WORKFLOWS</span><strong id="stat-workflows">0</strong><small>Created workflows</small></div>
-              <div class="overview-stat"><span class="stat-label">DOCUMENTS</span><strong id="stat-documents">0</strong><small>Added documents</small></div>
+          <section class="panel agents-preview-panel">
+            <div class="panel-heading">
+              <div>
+                <div class="eyebrow">INTELLIGENT AUTOMATION</div>
+                <h2>Your AI Agents</h2>
+                <p>Specialized assistants for different kinds of work.</p>
+              </div>
+              <button class="text-button" data-page="agents">View all agents ↗</button>
             </div>
-            <p class="data-note">Workspace counters show locally stored activity. Live AI usage and external service metrics are not connected yet.</p>
-          </section>
 
-          <section class="pro-banner">
-            <div class="pro-banner-content"><span class="panel-kicker">A NEW LEVEL OF INTELLIGENCE</span><h2>Make room for bigger ideas<span class="gold-period">.</span></h2><p>Discover the possibilities of a connected AI workspace built around the way you think and work.</p><button class="pro-banner-button" data-page="settings">Explore AUCTORA <span>↗</span></button></div>
-            <div class="pro-banner-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core">A</div><span class="orbit-star star-one">✦</span><span class="orbit-star star-two">✧</span></div>
+            <div class="agent-grid">
+              <article class="agent-card" data-agent="research">
+                <div class="agent-card-top">
+                  <div class="agent-icon research-icon">⌕</div>
+                  <span class="agent-status">Available</span>
+                </div>
+                <h3>Research Agent</h3>
+                <p>Explore topics, organize information and produce research summaries.</p>
+                <button class="agent-open" data-agent-open="research">Open agent ↗</button>
+              </article>
+
+              <article class="agent-card" data-agent="productivity">
+                <div class="agent-card-top">
+                  <div class="agent-icon productivity-icon">◈</div>
+                  <span class="agent-status">Available</span>
+                </div>
+                <h3>Productivity Agent</h3>
+                <p>Structure projects, manage priorities and organize your work.</p>
+                <button class="agent-open" data-agent-open="productivity">Open agent ↗</button>
+              </article>
+
+              <article class="agent-card" data-agent="business">
+                <div class="agent-card-top">
+                  <div class="agent-icon business-icon">▥</div>
+                  <span class="agent-status">Available</span>
+                </div>
+                <h3>Business Analyst</h3>
+                <p>Evaluate ideas, analyze information and prepare business insights.</p>
+                <button class="agent-open" data-agent-open="business">Open agent ↗</button>
+              </article>
+            </div>
           </section>
         </section>
 
-        <section class="page-section" id="page-assistant">
-          <div class="page-title-block"><span class="panel-kicker">INTELLIGENCE INTERFACE</span><h1>AI Assistant<span class="gold-period">.</span></h1><p>Your central space for ideas, questions and complex tasks.</p></div>
-          <div class="panel assistant-workspace"><div class="assistant-empty"><div class="assistant-big-icon">✳</div><h2>Where would you like to begin?</h2><p>Ask a question or describe a task to get started.</p></div><div class="assistant-messages" id="assistant-messages"></div><form class="assistant-form" id="assistant-form"><textarea id="assistant-input" rows="1" placeholder="Write your message..."></textarea><button class="send-button" type="submit">Send ↗</button></form><p class="data-note">AI responses require a configured secure backend. This interface does not send messages to an AI provider yet.</p></div>
-        </section>
+        <!-- AI ASSISTANT -->
+        <section class="page-section" id="page-assistant" data-page-section="assistant">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">INTELLIGENCE ENGINE</div>
+              <h1>AI Assistant<span class="gold-period">.</span></h1>
+              <p>Your central interface for conversations and intelligent assistance.</p>
+            </div>
+            <button class="secondary-button" id="new-conversation-button">＋ New conversation</button>
+          </div>
 
-        <section class="page-section" id="page-agents">
-          <div class="page-title-block"><span class="panel-kicker">YOUR AI WORKFORCE</span><h1>AI Agents<span class="gold-period">.</span></h1><p>Specialized assistants designed for different types of work.</p></div>
-          <div class="agent-grid agent-grid-page">
-            <article class="agent-card agent-gold"><div class="agent-card-top"><div class="agent-icon">⌕</div><span class="agent-status"><i></i> Available</span></div><h3>Research Agent</h3><p>Research, discover and synthesize information from multiple sources.</p><div class="agent-card-bottom"><span class="agent-category">RESEARCH</span><button class="agent-open" data-agent="Research Agent">Open ↗</button></div></article>
-            <article class="agent-card agent-blue"><div class="agent-card-top"><div class="agent-icon">◈</div><span class="agent-status"><i></i> Available</span></div><h3>Productivity Agent</h3><p>Organize your work, manage priorities and structure your day.</p><div class="agent-card-bottom"><span class="agent-category">PRODUCTIVITY</span><button class="agent-open" data-agent="Productivity Agent">Open ↗</button></div></article>
-            <article class="agent-card agent-purple"><div class="agent-card-top"><div class="agent-icon">⌘</div><span class="agent-status"><i></i> Available</span></div><h3>Business Analyst</h3><p>Analyze information, identify patterns and support decisions.</p><div class="agent-card-bottom"><span class="agent-category">ANALYTICS</span><button class="agent-open" data-agent="Business Analyst">Open ↗</button></div></article>
+          <div class="assistant-layout">
+            <aside class="conversation-sidebar panel">
+              <div class="conversation-sidebar-heading">
+                <strong>Conversations</strong>
+                <button class="icon-button" id="refresh-conversations" aria-label="Refresh">↻</button>
+              </div>
+              <div id="conversation-list" class="conversation-list">
+                <div class="empty-state small-empty">
+                  <small>Your conversations will appear here.</small>
+                </div>
+              </div>
+            </aside>
+
+            <div class="assistant-workspace panel">
+              <div class="assistant-topline">
+                <div>
+                  <strong>AUCTORA Intelligence</strong>
+                  <small id="assistant-model-status">Connection not configured</small>
+                </div>
+                <span class="model-label">CLAUDE</span>
+              </div>
+
+              <div class="assistant-message-area" id="assistant-message-area">
+                <div class="assistant-empty">
+                  <div class="assistant-orb">A</div>
+                  <h2>What are we working on?</h2>
+                  <p>Ask a question, explore an idea or start something new.</p>
+                </div>
+                <div class="assistant-messages" id="assistant-messages" aria-live="polite"></div>
+              </div>
+
+              <form id="assistant-form" class="assistant-form">
+                <textarea id="assistant-input" rows="2" maxlength="12000"
+                  placeholder="Message AUCTORA..." aria-label="Message AUCTORA"></textarea>
+                <div class="assistant-form-bottom">
+                  <span>AI responses may require verification.</span>
+                  <button class="send-button" type="submit" aria-label="Send message">↑</button>
+                </div>
+              </form>
+            </div>
           </div>
         </section>
 
-        <section class="page-section" id="page-tasks">
-          <div class="page-title-block"><span class="panel-kicker">PERSONAL PRODUCTIVITY</span><h1>Tasks<span class="gold-period">.</span></h1><p>Keep your projects and priorities organized.</p></div>
-          <section class="panel task-panel"><form id="task-form" class="task-form"><input id="task-input" type="text" placeholder="Add a new task..." maxlength="160" required><button class="send-button" type="submit">Add task ＋</button></form><div class="task-list" id="task-list"><div class="empty-state">No tasks yet. Add your first task above.</div></div></section>
+        <!-- AI AGENTS -->
+        <section class="page-section" id="page-agents" data-page-section="agents">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">AUTONOMOUS INTELLIGENCE</div>
+              <h1>AI Agents<span class="gold-period">.</span></h1>
+              <p>Specialized AI capabilities for your personal and professional workflows.</p>
+            </div>
+          </div>
+          <div class="agent-grid full-agent-grid">
+            <article class="agent-card">
+              <div class="agent-card-top"><div class="agent-icon research-icon">⌕</div><span class="agent-status">Available</span></div>
+              <h3>Research Agent</h3>
+              <p>Research topics, structure findings and prepare clear summaries.</p>
+              <button class="primary-button" data-agent-open="research">Launch agent</button>
+            </article>
+            <article class="agent-card">
+              <div class="agent-card-top"><div class="agent-icon productivity-icon">◈</div><span class="agent-status">Available</span></div>
+              <h3>Productivity Agent</h3>
+              <p>Organize tasks, plan projects and structure priorities.</p>
+              <button class="primary-button" data-agent-open="productivity">Launch agent</button>
+            </article>
+            <article class="agent-card">
+              <div class="agent-card-top"><div class="agent-icon business-icon">▥</div><span class="agent-status">Available</span></div>
+              <h3>Business Analyst</h3>
+              <p>Explore business concepts and prepare structured analysis.</p>
+              <button class="primary-button" data-agent-open="business">Launch agent</button>
+            </article>
+            <article class="agent-card">
+              <div class="agent-card-top"><div class="agent-icon documents-icon">▤</div><span class="agent-status">Coming soon</span></div>
+              <h3>Document Agent</h3>
+              <p>Extract information and organize document content.</p>
+              <button class="secondary-button" disabled>In development</button>
+            </article>
+          </div>
         </section>
 
-        <section class="page-section" id="page-research">
-          <div class="page-title-block"><span class="panel-kicker">KNOWLEDGE DISCOVERY</span><h1>Research<span class="gold-period">.</span></h1><p>Organize research projects and turn information into insights.</p></div>
-          <section class="panel feature-panel"><div class="feature-icon launch-gold">⌕</div><h2>Research workspace</h2><p>Start by describing the topic you want to explore. Connect a research agent and secure backend to enable automated research.</p><button class="send-button" data-page="assistant">Open AI Assistant ↗</button></section>
+        <!-- TASKS -->
+        <section class="page-section" id="page-tasks" data-page-section="tasks">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">PERSONAL PRODUCTIVITY</div>
+              <h1>Tasks<span class="gold-period">.</span></h1>
+              <p>Organize your work and keep track of what matters.</p>
+            </div>
+          </div>
+          <div class="panel task-panel">
+            <form id="task-form" class="task-create-form">
+              <input id="task-input" type="text" maxlength="160" placeholder="Add a new task..." aria-label="New task">
+              <button type="submit" class="primary-button">＋ Add task</button>
+            </form>
+            <div class="task-toolbar">
+              <strong>Your tasks</strong>
+              <button class="text-button" id="clear-completed-tasks">Clear completed</button>
+            </div>
+            <div id="task-list" class="task-list">
+              <div class="empty-state">
+                <span class="empty-state-icon">☷</span>
+                <strong>No tasks yet</strong>
+                <small>Create your first task above.</small>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <section class="page-section" id="page-documents">
-          <div class="page-title-block"><span class="panel-kicker">KNOWLEDGE MANAGEMENT</span><h1>Documents<span class="gold-period">.</span></h1><p>Your space for document analysis and knowledge organization.</p></div>
-          <section class="panel feature-panel"><div class="feature-icon launch-blue">▧</div><h2>Document workspace</h2><p>Document uploads and AI-powered analysis will be enabled after secure storage and backend services are configured.</p><span class="feature-status">DOCUMENT STORAGE NOT CONNECTED</span></section>
+        <!-- RESEARCH -->
+        <section class="page-section" id="page-research" data-page-section="research">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">KNOWLEDGE DISCOVERY</div>
+              <h1>Research<span class="gold-period">.</span></h1>
+              <p>Turn questions into structured research and useful insights.</p>
+            </div>
+          </div>
+          <div class="panel feature-panel">
+            <div class="feature-symbol">⌕</div>
+            <h2>Research workspace</h2>
+            <p>Start a research request with AUCTORA's AI Assistant. Dedicated research tools will be connected to the backend.</p>
+            <button class="primary-button" data-page="assistant">Start research ↗</button>
+          </div>
         </section>
 
-        <section class="page-section" id="page-workflows">
-          <div class="page-title-block"><span class="panel-kicker">PROCESS AUTOMATION</span><h1>Workflows<span class="gold-period">.</span></h1><p>Build repeatable processes for the work you do every day.</p></div>
-          <section class="panel feature-panel"><div class="feature-icon launch-purple">⌘</div><h2>Workflow builder</h2><p>Workflow automation is planned for a later development phase. Your workspace is ready for the interface.</p><button class="send-button" id="create-workflow">Create workflow ＋</button></section>
+        <!-- DOCUMENTS -->
+        <section class="page-section" id="page-documents" data-page-section="documents">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">DOCUMENT INTELLIGENCE</div>
+              <h1>Documents<span class="gold-period">.</span></h1>
+              <p>Keep your important files and document workflows organized.</p>
+            </div>
+            <button class="secondary-button" id="upload-document-button">＋ Upload document</button>
+          </div>
+          <input type="file" id="document-file-input" hidden>
+          <div class="panel feature-panel">
+            <div class="feature-symbol">▤</div>
+            <h2>Your document library</h2>
+            <p>Uploaded files will be stored securely when the document service is configured.</p>
+            <div id="document-list" class="document-list">
+              <div class="empty-state">
+                <strong>No documents yet</strong>
+                <small>Your uploaded documents will appear here.</small>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <section class="page-section" id="page-memory">
-          <div class="page-title-block"><span class="panel-kicker">PERSONAL CONTEXT</span><h1>Memory<span class="gold-period">.</span></h1><p>A future home for useful context, preferences and project knowledge.</p></div>
-          <section class="panel feature-panel"><div class="feature-icon launch-gold">◉</div><h2>Your intelligence memory</h2><p>Persistent AI memory is not connected yet. It will require a secure database and user-controlled privacy settings.</p><span class="feature-status">MEMORY NOT CONNECTED</span></section>
+        <!-- WORKFLOWS -->
+        <section class="page-section" id="page-workflows" data-page-section="workflows">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">PROCESS AUTOMATION</div>
+              <h1>Workflows<span class="gold-period">.</span></h1>
+              <p>Build repeatable processes with intelligent automation.</p>
+            </div>
+            <button class="primary-button" id="create-workflow">＋ Create workflow</button>
+          </div>
+          <div class="panel feature-panel">
+            <div class="feature-symbol">⌘</div>
+            <h2>Your automation workspace</h2>
+            <p>Workflow creation, execution history and approval controls will be connected to the server.</p>
+            <div id="workflow-list" class="workflow-list">
+              <div class="empty-state">
+                <strong>No workflows created</strong>
+                <small>Your workflows will appear here.</small>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <section class="page-section" id="page-integrations">
-          <div class="page-title-block"><span class="panel-kicker">CONNECTED WORKSPACE</span><h1>Integrations<span class="gold-period">.</span></h1><p>Bring your tools and services together in one workspace.</p></div>
-          <section class="panel feature-panel"><div class="feature-icon launch-blue">⌬</div><h2>Connected services</h2><p>External integrations will be added through secure authorization. No external accounts are connected in this preview.</p><span class="feature-status">NO SERVICES CONNECTED</span></section>
+        <!-- MEMORY -->
+        <section class="page-section" id="page-memory" data-page-section="memory">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">PERSONAL CONTEXT</div>
+              <h1>Memory<span class="gold-period">.</span></h1>
+              <p>Manage information that AUCTORA can use to personalize assistance.</p>
+            </div>
+          </div>
+          <div class="panel feature-panel">
+            <div class="feature-symbol">◉</div>
+            <h2>Your personal memory</h2>
+            <p>Memory will be stored with account-level access controls. You will be able to review and delete saved information.</p>
+            <div id="memory-list" class="memory-list">
+              <div class="empty-state"><strong>No saved memories</strong><small>Nothing has been saved yet.</small></div>
+            </div>
+          </div>
         </section>
 
-        <section class="page-section" id="page-analytics">
-          <div class="page-title-block"><span class="panel-kicker">PERFORMANCE & INSIGHTS</span><h1>Analytics<span class="gold-period">.</span></h1><p>Understand activity across your AUCTORA workspace.</p></div>
-          <section class="panel feature-panel"><div class="feature-icon launch-green">▥</div><h2>Workspace analytics</h2><p>Analytics will display real usage data once accounts, task execution and backend event tracking are implemented.</p><span class="feature-status">AWAITING USAGE DATA</span></section>
+        <!-- INTEGRATIONS -->
+        <section class="page-section" id="page-integrations" data-page-section="integrations">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">CONNECTED SERVICES</div>
+              <h1>Integrations<span class="gold-period">.</span></h1>
+              <p>Connect external tools to expand your workspace.</p>
+            </div>
+          </div>
+          <div class="integration-grid">
+            <article class="integration-card"><div class="integration-logo">G</div><h3>Google Workspace</h3><p>Connect supported Google services.</p><button class="secondary-button" disabled>Coming soon</button></article>
+            <article class="integration-card"><div class="integration-logo">S</div><h3>Slack</h3><p>Connect team communication.</p><button class="secondary-button" disabled>Coming soon</button></article>
+            <article class="integration-card"><div class="integration-logo">N</div><h3>Notion</h3><p>Connect your knowledge workspace.</p><button class="secondary-button" disabled>Coming soon</button></article>
+            <article class="integration-card"><div class="integration-logo">↗</div><h3>Developer API</h3><p>Build with AUCTORA services.</p><button class="secondary-button" disabled>Coming soon</button></article>
+          </div>
         </section>
 
-        <section class="page-section" id="page-settings">
-          <div class="page-title-block"><span class="panel-kicker">YOUR ENVIRONMENT</span><h1>Settings<span class="gold-period">.</span></h1><p>Manage your workspace preferences.</p></div>
-          <section class="panel settings-panel"><div class="setting-row"><div><strong>Workspace name</strong><p>Your personal AUCTORA workspace</p></div><span class="setting-value">Personal Workspace</span></div><div class="setting-row"><div><strong>Interface language</strong><p>Language used in the workspace</p></div><span class="setting-value">English</span></div><div class="setting-row"><div><strong>AI provider</strong><p>Provider connection status</p></div><span class="feature-status">NOT CONNECTED</span></div><div class="setting-row"><div><strong>Environment</strong><p>Current application version</p></div><span class="setting-value">Frontend preview</span></div></section>
+        <!-- ANALYTICS -->
+        <section class="page-section" id="page-analytics" data-page-section="analytics">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">WORKSPACE INSIGHTS</div>
+              <h1>Analytics<span class="gold-period">.</span></h1>
+              <p>Understand activity and usage across your workspace.</p>
+            </div>
+          </div>
+          <div class="dashboard-metrics">
+            <article class="metric-card"><div class="metric-top"><span>Total Tasks</span><span>☷</span></div><div class="metric-value" id="analytics-tasks">0</div><div class="metric-description">Tasks in your workspace</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Conversations</span><span>✳</span></div><div class="metric-value" id="analytics-conversations">0</div><div class="metric-description">Saved conversations</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Documents</span><span>▤</span></div><div class="metric-value" id="analytics-documents">0</div><div class="metric-description">Stored documents</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Workflows</span><span>⌘</span></div><div class="metric-value" id="analytics-workflows">0</div><div class="metric-description">Created workflows</div></article>
+          </div>
+          <div class="panel feature-panel">
+            <h2>Usage analytics</h2>
+            <p>Detailed usage data will be available after account and backend services are connected.</p>
+            <div id="analytics-content"></div>
+          </div>
         </section>
 
-        <footer class="page-footer"><span>© 2026 AUCTORA INTELLIGENCE</span><span>BUILT FOR WHAT'S NEXT <b>✦</b></span></footer>
+        <!-- BILLING -->
+        <section class="page-section" id="page-billing" data-page-section="billing">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">ACCOUNT & SUBSCRIPTION</div>
+              <h1>Plans & Billing<span class="gold-period">.</span></h1>
+              <p>Choose the workspace plan that fits your needs.</p>
+            </div>
+          </div>
+
+          <div class="panel current-plan-panel">
+            <div>
+              <div class="eyebrow">CURRENT SUBSCRIPTION</div>
+              <h2 id="current-plan-name">Free Plan</h2>
+              <p id="current-plan-description">You are currently using the free preview plan.</p>
+            </div>
+            <span class="plan-status" id="subscription-status">FREE</span>
+          </div>
+
+          <div class="pricing-grid">
+            <article class="pricing-card">
+              <div class="pricing-name">Free</div>
+              <div class="pricing-price">€0 <small>/ month</small></div>
+              <p>Explore the AUCTORA workspace.</p>
+              <ul>
+                <li>Basic AI workspace</li>
+                <li>Task management</li>
+                <li>Limited AI usage</li>
+                <li>Personal workspace</li>
+              </ul>
+              <button class="secondary-button plan-select-button" data-plan="free">Current free plan</button>
+            </article>
+
+            <article class="pricing-card featured-plan">
+              <div class="popular-label">MOST POPULAR</div>
+              <div class="pricing-name">Pro</div>
+              <div class="pricing-price">€10 <small>/ month</small></div>
+              <p>More intelligence for individual work.</p>
+              <ul>
+                <li>Expanded AI usage</li>
+                <li>Advanced AI agents</li>
+                <li>Research tools</li>
+                <li>Document capabilities</li>
+                <li>Personal memory</li>
+              </ul>
+              <button class="primary-button plan-select-button" data-plan="pro">Explore Pro</button>
+            </article>
+
+            <article class="pricing-card">
+              <div class="pricing-name">Business</div>
+              <div class="pricing-price">€30 <small>/ month</small></div>
+              <p>Advanced capabilities for teams.</p>
+              <ul>
+                <li>Everything in Pro</li>
+                <li>Business workspace</li>
+                <li>Team collaboration</li>
+                <li>Advanced analytics</li>
+                <li>Priority capabilities</li>
+              </ul>
+              <button class="secondary-button plan-select-button" data-plan="business">Explore Business</button>
+            </article>
+          </div>
+
+          <div class="billing-note">
+            Prices are proposed demonstration prices. No real payment is collected in preview mode.
+          </div>
+
+          <div class="panel billing-history-panel">
+            <div class="panel-heading compact-heading">
+              <div><h2>Billing history</h2><p>Your invoices and payment records.</p></div>
+            </div>
+            <div id="billing-history" class="empty-state">
+              <strong>No billing history</strong>
+              <small>Payment records will appear here when billing is configured.</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page-section" id="page-settings" data-page-section="settings">
+          <div class="page-heading">
+            <div>
+              <div class="eyebrow">PREFERENCES & SECURITY</div>
+              <h1>Settings<span class="gold-period">.</span></h1>
+              <p>Manage your account and workspace preferences.</p>
+            </div>
+          </div>
+
+          <div class="settings-layout">
+            <div class="panel settings-panel">
+              <h2>Profile</h2>
+              <form id="profile-form">
+                <label for="profile-name">Display name</label>
+                <input id="profile-name" type="text" maxlength="80" placeholder="Your name">
+                <label for="profile-email">Email address</label>
+                <input id="profile-email" type="email" disabled>
+                <button type="submit" class="primary-button">Save changes</button>
+              </form>
+            </div>
+
+            <div class="panel settings-panel">
+              <h2>Preferences</h2>
+              <label for="language-setting">Language</label>
+              <select id="language-setting"><option value="en">English</option></select>
+              <label for="theme-setting">Appearance</label>
+              <select id="theme-setting"><option value="dark">Dark</option></select>
+              <label for="timezone-setting">Time zone</label>
+              <select id="timezone-setting"><option value="Europe/Warsaw">Europe/Warsaw</option><option value="UTC">UTC</option></select>
+              <button type="button" class="secondary-button" id="save-preferences-button">Save preferences</button>
+            </div>
+
+            <div class="panel settings-panel">
+              <h2>Security</h2>
+              <p>Account security settings will be managed through the authentication provider.</p>
+              <button type="button" class="secondary-button" id="change-password-button">Change password</button>
+              <button type="button" class="secondary-button" id="sign-out-button">Sign out</button>
+            </div>
+          </div>
+        </section>
+
       </div>
     </main>
   </div>
-  <script type="module" src="script.js"></script>
+
+  <!-- AUTHENTICATION MODAL -->
+  <div class="modal-overlay" id="auth-modal" aria-hidden="true">
+    <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <div class="modal-brand">AUCTORA</div>
+      <div class="eyebrow">YOUR INTELLIGENCE WORKSPACE</div>
+      <h2 id="auth-title">Welcome back.</h2>
+      <p id="auth-description">Sign in to access your workspace.</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">Sign in</button>
+        <button class="auth-tab" data-auth-tab="register">Create account</button>
+      </div>
+
+      <form id="auth-form">
+        <label for="auth-name" id="auth-name-label" hidden>Full name</label>
+        <input id="auth-name" name="name" type="text" maxlength="80" placeholder="Full name" autocomplete="name" hidden>
+
+        <label for="auth-email">Email address</label>
+        <input id="auth-email" name="email" type="email" placeholder="name@example.com" autocomplete="email" required>
+
+        <label for="auth-password">Password</label>
+        <input id="auth-password" name="password" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="current-password" required>
+
+        <button type="button" class="text-button forgot-password-button" id="forgot-password-button">Forgot password?</button>
+
+        <label class="auth-consent" id="auth-consent" hidden>
+          <input type="checkbox" id="terms-checkbox">
+          <span>I agree to the Terms of Service and Privacy Policy.</span>
+        </label>
+
+        <button type="submit" class="primary-button auth-submit-button" id="auth-submit-button">Sign in</button>
+      </form>
+
+      <div class="auth-message" id="auth-message" role="status" aria-live="polite"></div>
+      <div class="modal-footnote">Your account is protected by secure authentication.</div>
+    </div>
+  </div>
+
+  <!-- SEARCH MODAL -->
+  <div class="modal-overlay" id="search-modal" aria-hidden="true">
+    <div class="modal search-modal" role="dialog" aria-modal="true" aria-label="Search">
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <div class="eyebrow">WORKSPACE SEARCH</div>
+      <input id="global-search-input" type="search" placeholder="Search pages, tasks and conversations..." autocomplete="off">
+      <div id="global-search-results" class="search-results">
+        <small>Start typing to search your workspace.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS PANEL -->
+  <div class="modal-overlay" id="notifications-modal" aria-hidden="true">
+    <div class="modal notifications-modal" role="dialog" aria-modal="true" aria-label="Notifications">
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <div class="panel-heading">
+        <div><div class="eyebrow">WORKSPACE UPDATES</div><h2>Notifications</h2></div>
+      </div>
+      <div id="notification-list" class="notification-list">
+        <div class="empty-state"><strong>No notifications</strong><small>You're all caught up.</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT MENU -->
+  <div class="modal-overlay" id="account-modal" aria-hidden="true">
+    <div class="modal account-modal" role="dialog" aria-modal="true" aria-label="Account menu">
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <div class="account-menu-profile">
+        <div class="user-avatar large-avatar" id="account-modal-avatar">G</div>
+        <div><strong id="account-modal-name">Guest User</strong><small id="account-modal-email">Not signed in</small></div>
+      </div>
+      <button class="account-menu-item" data-page="settings">⚙ Account settings</button>
+      <button class="account-menu-item" data-page="billing">◇ Plans & billing</button>
+      <button class="account-menu-item" id="account-sign-in-button">Sign in / Create account</button>
+      <button class="account-menu-item danger-text" id="account-sign-out-button">Sign out</button>
+    </div>
+  </div>
+
+  <!-- AGENT MODAL -->
+  <div class="modal-overlay" id="agent-modal" aria-hidden="true">
+    <div class="modal agent-modal" role="dialog" aria-modal="true" aria-labelledby="agent-modal-title">
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <div class="agent-icon research-icon" id="agent-modal-icon">◈</div>
+      <div class="eyebrow">AUCTORA AI AGENT</div>
+      <h2 id="agent-modal-title">AI Agent</h2>
+      <p id="agent-modal-description">Choose a task for this agent.</p>
+      <form id="agent-form">
+        <textarea id="agent-task-input" rows="4" maxlength="12000" placeholder="Describe what you want this agent to do..."></textarea>
+        <button type="submit" class="primary-button">Start task ↗</button>
+      </form>
+      <div id="agent-result" class="agent-result" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- WORKFLOW MODAL -->
+  <div class="modal-overlay" id="workflow-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="workflow-modal-title">
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <div class="eyebrow">AUTOMATION BUILDER</div>
+      <h2 id="workflow-modal-title">Create workflow</h2>
+      <form id="workflow-form">
+        <label for="workflow-name">Workflow name</label>
+        <input id="workflow-name" maxlength="100" required placeholder="My new workflow">
+        <label for="workflow-description">Description</label>
+        <textarea id="workflow-description" maxlength="2000" rows="3" placeholder="Describe the workflow..."></textarea>
+        <button type="submit" class="primary-button">Create workflow</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CHECKOUT CONFIRMATION MODAL -->
+  <div class="modal-overlay" id="checkout-modal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <div class="eyebrow">AUCTORA BILLING</div>
+      <h2 id="checkout-title">Subscription preview</h2>
+      <p id="checkout-description">Review your selected plan.</p>
+      <div class="checkout-summary">
+        <span id="checkout-plan-name">Pro</span>
+        <strong id="checkout-plan-price">€10 / month</strong>
+      </div>
+      <p class="billing-note">Preview only. This action will not charge you or create a real subscription.</p>
+      <button type="button" class="primary-button" id="checkout-confirm-button">Continue to test checkout</button>
+      <div id="checkout-message" class="auth-message" role="status"></div>
+    </div>
+  </div>
+
+  <!-- GLOBAL TOASTS -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <span>© <span id="footer-year">2026</span> AUCTORA</span>
+    <span>INTELLIGENCE, REIMAGINED.</span>
+    <span id="app-version">Preview</span>
+  </footer>
+
 </body>
 </html>
