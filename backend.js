@@ -1,36 +1,37 @@
 
 import { AUCTORA_CONFIG } from "./config.js";
 
-const API_BASE = AUCTORA_CONFIG.apiBaseUrl.replace(/\/+$/, "");
+const API_BASE_URL = AUCTORA_CONFIG.apiBaseUrl;
 
 async function request(path, options = {}) {
-  if (!API_BASE) {
-    throw new Error("AUCTORA backend is not configured yet.");
+  if (!API_BASE_URL) {
+    throw new Error(
+      "AUCTORA backend is not configured. Connect a secure backend first."
+    );
   }
 
-  const response = await fetch(`${API_BASE}${path}`, {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
       ...(options.headers || {})
-    },
-    credentials: "include"
+    }
   });
 
   if (!response.ok) {
-    throw new Error(`Server error: ${response.status}`);
+    throw new Error(`Backend request failed: ${response.status}`);
   }
 
   return response.json();
 }
 
-export const Backend = Object.freeze({
+export const Backend = {
   isConfigured() {
-    return Boolean(API_BASE);
+    return Boolean(API_BASE_URL);
   },
 
   async sendMessage(message, conversationId = null) {
-    return request("/api/assistant", {
+    return request("/api/assistant/message", {
       method: "POST",
       body: JSON.stringify({ message, conversationId })
     });
@@ -52,7 +53,8 @@ export const Backend = Object.freeze({
   },
 
   async getUsage() {
-    return request("/api/analytics/usage");
+    return request("/api/usage");
   }
-});
+};
 
+export default Backend;
