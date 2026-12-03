@@ -1,93 +1,106 @@
-
 import { AUCTORA_CONFIG } from "./config.js";
 
 const API_BASE_URL = (AUCTORA_CONFIG.apiBaseUrl || "").replace(/\/+$/, "");
 
-export class AuctoraAPIError extends Error {
-  constructor(message, status = 0, code = "API_ERROR") {
+const REQUEST_TIMEOUT =
+  AUCTORA_CONFIG.limits.requestTimeout || 30000;
+
+export class BackendError extends Error {
+  constructor(message, status = 0, code = "UNKNOWN_ERROR") {
     super(message);
-    this.name = "AuctoraAPIError";
+    this.name = "BackendError";
     this.status = status;
     this.code = code;
   }
 }
 
-function createRequestId() {
-  if (globalThis.crypto?.randomUUID) {
-    return globalThis.crypto.randomUUID();
+function validateText(value, fieldName) {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new BackendError(
+      `${fieldName} must be a non-empty string.`,
+      400,
+      "INVALID_INPUT"
+    );
   }
 
-  return `req_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+  return value.trim();
 }
 
 async function request(path, options = {}) {
   if (!API_BASE_URL) {
-    throw new AuctoraAPIError(
-      "AUCTORA server is not connected yet.",
+    throw new BackendError(
+      "AUCTORA server is not configured yet.",
       0,
-      "SERVER_NOT_CONFIGURED"
+      "BACKEND_NOT_CONFIGURED"
     );
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30000);
 
-  const headers = {
-    Accept: "application/json",
-    "X-Request-ID": createRequestId(),
-    ...(options.headers || {})
-  };
-
-  let body;
-
-  if (options.body !== undefined) {
-    headers["Content-Type"] = "application/json";
-    body = JSON.stringify(options.body);
-  }
+  const timeout = setTimeout(
+    () => controller.abort(),
+    REQUEST_TIMEOUT
+  );
 
   try {
-    const response = await fetch(`${API_BASE_URL}${path}`, {
-      method: options.method || "GET",
-      credentials: "include",
-      headers,
-      body,
-      signal: controller.signal,
-      cache: "no-store"
-    });
+    const headers = {
+      Accept: "application/json",
+      ...(options.body
+        ? { "Content-Type": "application/json" }
+        : {}),
+      ...(options.headers || {})
+    };
 
-    const contentType = response.headers.get("content-type") || "";
-    const data = contentType.includes("application/json")
-      ? await response.json()
-      : await response.text();
+    const response = await fetch(
+      `${API_BASE_URL}${path}`,
+      {
+        method: options.method || "GET",
+        credentials: "include",
+        headers,
+        body: options.body,
+        signal: controller.signal
+      }
+    );
+
+    const contentType =
+      response.headers.get("content-type") || "";
+
+    let data;
+
+    if (contentType.includes("application/json")) {
+      data = await response.json();
+    } else {
+      data = await response.text();
+    }
 
     if (!response.ok) {
       const message =
-        data && typeof data === "object" && data.error
+        typeof data === "object" && data?.error
           ? data.error
-          : `Request failed (${response.status}).`;
+          : `Request failed with status ${response.status}`;
 
-      throw new AuctoraAPIError(
+      throw new BackendError(
         message,
         response.status,
-        data?.code || "REQUEST_FAILED"
+        data?.code || "API_ERROR"
       );
     }
 
     return data;
   } catch (error) {
-    if (error instanceof AuctoraAPIError) {
+    if (error instanceof BackendError) {
       throw error;
     }
 
     if (error.name === "AbortError") {
-      throw new AuctoraAPIError(
+      throw new BackendError(
         "The request timed out. Please try again.",
         0,
         "TIMEOUT"
       );
     }
 
-    throw new AuctoraAPIError(
+    throw new BackendError(
       "Unable to connect to the AUCTORA server.",
       0,
       "NETWORK_ERROR"
@@ -97,22 +110,25 @@ async function request(path, options = {}) {
   }
 }
 
-function requireText(value, field, maxLength = 12000) {
-  if (typeof value !== "string" || !value.trim()) {
-    throw new AuctoraAPIError(`${field} is required.`, 400, "INVALID_INPUT");
+function jsonBody(value) {
+  return JSON.stringify(value);
+}
+
+function normalizeCredentials(emailOrData, password) {
+  if (
+    emailOrData &&
+    typeof emailOrData === "object"
+  ) {
+    return {
+      email: validateText(emailOrData.email, "Email"),
+      password: validateText(emailOrData.password, "Password")
+    };
   }
 
-  const clean = value.trim();
-
-  if (clean.length > maxLength) {
-    throw new AuctoraAPIError(
-      `${field} is too long.`,
-      400,
-      "INPUT_TOO_LONG"
-    );
-  }
-
-  return clean;
+  return {
+    email: validateText(emailOrData, "Email"),
+    password: validateText(password, "Password")
+  };
 }
 
 export const Backend = {
@@ -120,36 +136,36 @@ export const Backend = {
     return Boolean(API_BASE_URL);
   },
 
-  async healthCheck() {
-    return request("/api/health");
-  },
+  // AUTHENTICATION
 
-  // Authentication
-  async register({ name, email, password }) {
+  async register(emailOrData, password) {
+    const credentials = normalizeCredentials(
+      emailOrData,
+      password
+    );
+
     return request("/api/auth/register", {
       method: "POST",
-      body: {
-        name: requireText(name, "Name", 80),
-        email: requireText(email, "Email", 254),
-        password: requireText(password, "Password", 200)
-      }
+      body: jsonBody(credentials)
     });
   },
 
-  async login({ email, password }) {
+  async login(emailOrData, password) {
+    const credentials = normalizeCredentials(
+      emailOrData,
+      password
+    );
+
     return request("/api/auth/login", {
       method: "POST",
-      body: {
-        email: requireText(email, "Email", 254),
-        password: requireText(password, "Password", 200)
-      }
+      body: jsonBody(credentials)
     });
   },
 
   async logout() {
     return request("/api/auth/logout", {
       method: "POST",
-      body: {}
+      body: jsonBody({})
     });
   },
 
@@ -160,143 +176,151 @@ export const Backend = {
   async requestPasswordReset(email) {
     return request("/api/auth/password-reset", {
       method: "POST",
-      body: { email: requireText(email, "Email", 254) }
+      body: jsonBody({
+        email: validateText(email, "Email")
+      })
     });
   },
 
-  // Profile
+  // AI ASSISTANT
+
+  async sendMessage(message, conversationId = null) {
+    return request("/api/assistant/message", {
+      method: "POST",
+      body: jsonBody({
+        message: validateText(message, "Message"),
+        conversationId
+      })
+    });
+  },
+
+  // AI AGENTS
+
+  async runAgent(agent, task) {
+    return request("/api/agents/run", {
+      method: "POST",
+      body: jsonBody({
+        agent: validateText(agent, "Agent"),
+        task: validateText(task, "Task")
+      })
+    });
+  },
+
+  // PROFILE
+
   async getProfile() {
     return request("/api/profile");
   },
 
   async updateProfile(profile) {
+    if (!profile || typeof profile !== "object") {
+      throw new BackendError(
+        "Invalid profile data.",
+        400,
+        "INVALID_INPUT"
+      );
+    }
+
     return request("/api/profile", {
       method: "PATCH",
-      body: profile
+      body: jsonBody(profile)
     });
   },
 
-  // AI assistant
-  async sendMessage(message, conversationId = null) {
-    return request("/api/assistant/message", {
-      method: "POST",
-      body: {
-        message: requireText(message, "Message"),
-        conversationId
-      }
-    });
-  },
+  // TASKS
 
-  async getConversations() {
-    return request("/api/assistant/conversations");
-  },
-
-  async getConversation(id) {
-    return request(`/api/assistant/conversations/${encodeURIComponent(id)}`);
-  },
-
-  // Agents
-  async runAgent(agent, task) {
-    return request("/api/agents/run", {
-      method: "POST",
-      body: {
-        agent: requireText(agent, "Agent", 50),
-        task: requireText(task, "Task")
-      }
-    });
-  },
-
-  // Tasks
   async getTasks() {
     return request("/api/tasks");
   },
 
   async createTask(task) {
+    if (!task || typeof task !== "object") {
+      throw new BackendError(
+        "Invalid task.",
+        400,
+        "INVALID_INPUT"
+      );
+    }
+
     return request("/api/tasks", {
       method: "POST",
-      body: task
+      body: jsonBody(task)
     });
   },
 
-  async updateTask(id, changes) {
-    return request(`/api/tasks/${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      body: changes
-    });
-  },
+  // WORKFLOWS
 
-  async deleteTask(id) {
-    return request(`/api/tasks/${encodeURIComponent(id)}`, {
-      method: "DELETE"
-    });
-  },
+  async createWorkflow(workflow) {
+    if (!workflow || typeof workflow !== "object") {
+      throw new BackendError(
+        "Invalid workflow.",
+        400,
+        "INVALID_INPUT"
+      );
+    }
 
-  // Research
-  async startResearch(query) {
-    return request("/api/research", {
+    return request("/api/workflows", {
       method: "POST",
-      body: { query: requireText(query, "Research query") }
+      body: jsonBody(workflow)
     });
   },
 
-  // Documents
-  async getDocuments() {
-    return request("/api/documents");
-  },
-
-  // Workflows
   async getWorkflows() {
     return request("/api/workflows");
   },
 
-  async createWorkflow(workflow) {
-    return request("/api/workflows", {
+  // RESEARCH
+
+  async runResearch(query) {
+    return request("/api/research", {
       method: "POST",
-      body: workflow
+      body: jsonBody({
+        query: validateText(query, "Research query")
+      })
     });
   },
 
-  // Memory
+  // DOCUMENTS
+
+  async getDocuments() {
+    return request("/api/documents");
+  },
+
+  // MEMORY
+
   async getMemories() {
     return request("/api/memory");
   },
 
-  async deleteMemory(id) {
-    return request(`/api/memory/${encodeURIComponent(id)}`, {
-      method: "DELETE"
-    });
-  },
+  // ANALYTICS
 
-  // Analytics
   async getAnalytics() {
     return request("/api/analytics");
   },
 
-  // Billing
+  // BILLING
+
   async getSubscription() {
     return request("/api/billing/subscription");
   },
 
   async createCheckoutSession(plan) {
-    if (!["pro", "business"].includes(plan)) {
-      throw new AuctoraAPIError(
-        "Invalid subscription plan.",
-        400,
-        "INVALID_PLAN"
-      );
-    }
-
     return request("/api/billing/checkout", {
       method: "POST",
-      body: { plan }
+      body: jsonBody({
+        plan: validateText(plan, "Plan")
+      })
     });
   },
 
-  async createBillingPortalSession() {
-    return request("/api/billing/portal", {
-      method: "POST",
-      body: {}
-    });
+  // SYSTEM
+
+  async getUsage() {
+    return request("/api/usage");
+  },
+
+  async healthCheck() {
+    return request("/api/health");
   }
 };
 
