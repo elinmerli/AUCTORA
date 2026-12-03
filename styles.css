@@ -447,3 +447,70 @@ h1, h2, h3 { font-family: var(--heading); }
   .overview-stat strong { font-size: 21px; }
   .setting-row { align-items: flex-start; flex-direction: column; gap: 9px; }
 }
+/* AUCTORA — Custom scrollbar */
+
+:root {
+  scrollbar-color: #a88a4d #100f0c;
+  scrollbar-width: thin;
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: #100f0c;
+  border-left: 1px solid rgba(190, 155, 91, 0.08);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #c5a66b 0%,
+    #927342 55%,
+    #70552e 100%
+  );
+  border: 2px solid #100f0c;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #dfc18a;
+}
+
+::-webkit-scrollbar-corner {
+  background: #100f0c;
+}
+
+/* Smooth page transitions */
+.page-section.page-enter {
+  animation: auctoraPageEnter 0.28s ease both;
+}
+
+@keyframes auctoraPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Active navigation */
+.nav-item {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.nav-item.active {
+  background: rgba(190, 155, 91, 0.12);
+  border-color: rgba(190, 155, 91, 0.25);
+  color: #d7bd88;
+}
+
