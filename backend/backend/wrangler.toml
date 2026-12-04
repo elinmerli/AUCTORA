@@ -1,12 +1,19 @@
-
 name = "auctora-backend"
 main = "src/index.js"
+
 compatibility_date = "2026-12-03"
 compatibility_flags = ["nodejs_compat"]
 
+workers_dev = true
+
 [vars]
 APP_ENV = "development"
+
+# Replace with your actual GitHub Pages origin.
 FRONTEND_ORIGIN = "https://YOUR-GITHUB-USERNAME.github.io"
+
+# Replace with your actual Supabase project URL.
 SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
-STRIPE_PRICE_PRO = ""
-STRIPE_PRICE_BUSINESS = ""
+
+# Claude model
+ANTHROPIC_MODEL = "claude-sonnet-4-6"
