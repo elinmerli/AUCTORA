@@ -1,3 +1,4 @@
+
 name = "auctora-backend"
 main = "src/index.js"
 
@@ -8,12 +9,6 @@ workers_dev = true
 
 [vars]
 APP_ENV = "development"
-
-# Replace with your actual GitHub Pages origin.
-FRONTEND_ORIGIN = "https://YOUR-GITHUB-USERNAME.github.io"
-
-# Replace with your actual Supabase project URL.
-SUPABASE_URL = "https://YOUR-PROJECT.supabase.co"
-
-# Claude model
+FRONTEND_ORIGIN = "https://elinmerli.github.io"
+SUPABASE_URL = "https://jumpxcmuhhelgzhmnksg.supabase.co"
 ANTHROPIC_MODEL = "claude-sonnet-4-6"
