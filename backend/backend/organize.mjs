@@ -5,6 +5,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const TARGET = path.join(ROOT, "src");
 const BACKUP = path.join(ROOT, ".auctora-backup");
+
 const IGNORE = new Set([
   "node_modules",
   ".git",
@@ -32,89 +33,81 @@ async function walk(dir, output = []) {
 }
 
 async function main() {
-  console.log("AUCTORA organizer started.");
+  console.log("AUCTORA: locating the real server entrypoint...");
 
-  const allFiles = await walk(ROOT);
-  const candidates = [];
+  const files = await walk(ROOT);
 
-  for (const file of allFiles) {
-    const relative = path.relative(ROOT, file)
-      .split(path.sep)
-      .join("/");
+  const entries = [];
 
-    const parts = relative.split("/");
-    const srcIndex = parts.lastIndexOf("src");
+  for (const file of files) {
+    if (path.basename(file) !== "index.js") continue;
 
-    if (srcIndex === -1) continue;
+    const content = await fs.readFile(file, "utf8");
 
-    const suffix = parts.slice(srcIndex + 1);
+    if (
+      content.includes('from "hono"') &&
+      content.includes("./middleware/authentication.js") &&
+      content.includes("./routes/health.js")
+    ) {
+      entries.push(file);
+    }
+  }
 
-    if (suffix.length === 0) continue;
+  if (entries.length !== 1) {
+    throw new Error(
+      `Expected exactly one Hono entrypoint, found ${entries.length}.`
+    );
+  }
 
-    candidates.push({
+  const sourceDir = path.dirname(entries[0]);
+
+  console.log("Entrypoint found:", path.relative(ROOT, entries[0]));
+
+  const sourceFiles = await walk(sourceDir);
+  const plan = [];
+
+  for (const file of sourceFiles) {
+    const relative = path.relative(sourceDir, file);
+    const destination = path.join(TARGET, relative);
+
+    if (path.resolve(file) === path.resolve(destination)) continue;
+
+    let existing;
+
+    try {
+      existing = await fs.readFile(destination);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+
+    const incoming = await fs.readFile(file);
+
+    if (existing && existing.equals(incoming)) continue;
+
+    plan.push({
       file,
-      destination: path.join(TARGET, ...suffix),
+      destination,
       relative
     });
   }
 
-  const planned = new Map();
-
-  for (const item of candidates) {
-    const key = path.resolve(item.destination);
-
-    if (planned.has(key)) {
-      const first = planned.get(key);
-
-      const a = await fs.readFile(first.file);
-      const b = await fs.readFile(item.file);
-
-      if (!a.equals(b)) {
-        throw new Error(
-          `Conflicting files:\n${first.relative}\n${item.relative}`
-        );
-      }
-    } else {
-      planned.set(key, item);
-    }
-  }
-
-  const operations = [];
-
-  for (const item of planned.values()) {
-    if (path.resolve(item.file) === path.resolve(item.destination)) {
-      continue;
-    }
-
-    try {
-      const existing = await fs.readFile(item.destination);
-      const incoming = await fs.readFile(item.file);
-
-      if (!existing.equals(incoming)) {
-        throw new Error(
-          `Destination already exists with different content: ${item.destination}`
-        );
-      }
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-      operations.push(item);
-    }
-  }
-
-  if (operations.length === 0) {
-    console.log("No files need copying.");
-  }
-
-  for (const item of operations) {
-    const relative = path.relative(ROOT, item.file);
-
-    const backupPath = path.join(BACKUP, relative);
+  for (const item of plan) {
+    const backupPath = path.join(
+      BACKUP,
+      "conflicts",
+      item.relative
+    );
 
     await fs.mkdir(path.dirname(backupPath), {
       recursive: true
     });
 
-    await fs.copyFile(item.file, backupPath);
+    try {
+      await fs.copyFile(item.destination, backupPath);
+      console.log("Backed up existing:", item.relative);
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
 
     await fs.mkdir(path.dirname(item.destination), {
       recursive: true
@@ -122,18 +115,12 @@ async function main() {
 
     await fs.copyFile(item.file, item.destination);
 
-    console.log(
-      `Copied ${relative} -> ${path.relative(ROOT, item.destination)}`
-    );
+    console.log("Installed:", item.relative);
   }
 
-  const entry = path.join(TARGET, "index.js");
+  await fs.access(path.join(TARGET, "index.js"));
 
-  await fs.access(entry);
-
-  console.log("Found src/index.js.");
-
-  console.log("AUCTORA structure check completed.");
+  console.log("SUCCESS: src/index.js is ready.");
 }
 
 main().catch(error => {
