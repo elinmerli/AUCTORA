@@ -2,9 +2,10 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const ROOT = process.cwd();
-const TARGET = path.join(ROOT, "src");
-const BACKUP = path.join(ROOT, ".auctora-backup");
+const REPO_ROOT = process.cwd();
+const BACKEND_ROOT = path.join(REPO_ROOT, "backend", "backend");
+const TARGET = path.join(BACKEND_ROOT, "src");
+const BACKUP = path.join(BACKEND_ROOT, ".auctora-backup");
 
 const IGNORE = new Set([
   "node_modules",
@@ -33,13 +34,14 @@ async function walk(dir, output = []) {
 }
 
 async function main() {
-  console.log("AUCTORA: locating the real server entrypoint...");
+  console.log("AUCTORA: searching for the real entrypoint...");
 
-  const files = await walk(ROOT);
+  await fs.access(BACKEND_ROOT);
 
-  const entries = [];
+  const allFiles = await walk(BACKEND_ROOT);
+  const candidates = [];
 
-  for (const file of files) {
+  for (const file of allFiles) {
     if (path.basename(file) !== "index.js") continue;
 
     const content = await fs.readFile(file, "utf8");
@@ -49,30 +51,36 @@ async function main() {
       content.includes("./middleware/authentication.js") &&
       content.includes("./routes/health.js")
     ) {
-      entries.push(file);
+      candidates.push(file);
     }
   }
 
-  if (entries.length !== 1) {
+  if (candidates.length !== 1) {
     throw new Error(
-      `Expected exactly one Hono entrypoint, found ${entries.length}.`
+      `Expected one server entrypoint, found ${candidates.length}.`
     );
   }
 
-  const sourceDir = path.dirname(entries[0]);
+  const sourceDir = path.dirname(candidates[0]);
 
-  console.log("Entrypoint found:", path.relative(ROOT, entries[0]));
+  console.log(
+    "Found entrypoint:",
+    path.relative(REPO_ROOT, candidates[0])
+  );
 
   const sourceFiles = await walk(sourceDir);
-  const plan = [];
 
   for (const file of sourceFiles) {
     const relative = path.relative(sourceDir, file);
     const destination = path.join(TARGET, relative);
 
-    if (path.resolve(file) === path.resolve(destination)) continue;
+    if (path.resolve(file) === path.resolve(destination)) {
+      continue;
+    }
 
-    let existing;
+    const incoming = await fs.readFile(file);
+
+    let existing = null;
 
     try {
       existing = await fs.readFile(destination);
@@ -80,47 +88,64 @@ async function main() {
       if (error.code !== "ENOENT") throw error;
     }
 
-    const incoming = await fs.readFile(file);
-
-    if (existing && existing.equals(incoming)) continue;
-
-    plan.push({
-      file,
-      destination,
-      relative
-    });
-  }
-
-  for (const item of plan) {
-    const backupPath = path.join(
-      BACKUP,
-      "conflicts",
-      item.relative
-    );
-
-    await fs.mkdir(path.dirname(backupPath), {
-      recursive: true
-    });
-
-    try {
-      await fs.copyFile(item.destination, backupPath);
-      console.log("Backed up existing:", item.relative);
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
+    if (existing && existing.equals(incoming)) {
+      continue;
     }
 
-    await fs.mkdir(path.dirname(item.destination), {
+    if (existing) {
+      const backupPath = path.join(BACKUP, relative);
+
+      await fs.mkdir(path.dirname(backupPath), {
+        recursive: true
+      });
+
+      await fs.copyFile(destination, backupPath);
+
+      console.log("Backed up:", relative);
+    }
+
+    await fs.mkdir(path.dirname(destination), {
       recursive: true
     });
 
-    await fs.copyFile(item.file, item.destination);
+    await fs.copyFile(file, destination);
 
-    console.log("Installed:", item.relative);
+    console.log("Copied:", relative);
   }
 
-  await fs.access(path.join(TARGET, "index.js"));
+  const entry = path.join(TARGET, "index.js");
 
-  console.log("SUCCESS: src/index.js is ready.");
+  await fs.access(entry);
+
+  const entryContent = await fs.readFile(entry, "utf8");
+  const importPattern = /(?:from\s*|import\s*)["'](\.[^"']+)["']/g;
+
+  let match;
+
+  while ((match = importPattern.exec(entryContent)) !== null) {
+    const importedPath = path.resolve(
+      TARGET,
+      match[1]
+    );
+
+    await fs.access(importedPath);
+    console.log("Import checked:", match[1]);
+  }
+
+  const wranglerPath = path.join(
+    BACKEND_ROOT,
+    "wrangler.toml"
+  );
+
+  const wrangler = await fs.readFile(wranglerPath, "utf8");
+
+  if (!/^\s*main\s*=\s*"src\/index\.js"/m.test(wrangler)) {
+    throw new Error(
+      'wrangler.toml must contain main = "src/index.js"'
+    );
+  }
+
+  console.log("SUCCESS: backend/backend/src/index.js is ready.");
 }
 
 main().catch(error => {
