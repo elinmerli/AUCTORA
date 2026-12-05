@@ -1,0 +1,19 @@
+{
+  "name": "auctora-backend",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "wrangler check"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0",
+    "hono": "^4.7.2",
+    "stripe": "^17.7.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.5.0"
+  }
+}
