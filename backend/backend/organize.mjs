@@ -1,9 +1,10 @@
 
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const REPO_ROOT = process.cwd();
-const BACKEND_ROOT = path.join(REPO_ROOT, "backend", "backend");
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const BACKEND_ROOT = SCRIPT_DIR;
 const TARGET = path.join(BACKEND_ROOT, "src");
 const BACKUP = path.join(BACKEND_ROOT, ".auctora-backup");
 
@@ -34,7 +35,7 @@ async function walk(dir, output = []) {
 }
 
 async function main() {
-  console.log("AUCTORA: searching for the real entrypoint...");
+  console.log("AUCTORA: locating backend files...");
 
   await fs.access(BACKEND_ROOT);
 
@@ -43,6 +44,10 @@ async function main() {
 
   for (const file of allFiles) {
     if (path.basename(file) !== "index.js") continue;
+
+    if (path.resolve(file) === path.resolve(TARGET, "index.js")) {
+      continue;
+    }
 
     const content = await fs.readFile(file, "utf8");
 
@@ -55,18 +60,15 @@ async function main() {
     }
   }
 
-  if (candidates.length !== 1) {
-    throw new Error(
-      `Expected one server entrypoint, found ${candidates.length}.`
-    );
+  if (candidates.length === 0) {
+    throw new Error("Server index.js was not found.");
   }
+
+  candidates.sort((a, b) => b.length - a.length);
 
   const sourceDir = path.dirname(candidates[0]);
 
-  console.log(
-    "Found entrypoint:",
-    path.relative(REPO_ROOT, candidates[0])
-  );
+  console.log("Found:", candidates[0]);
 
   const sourceFiles = await walk(sourceDir);
 
@@ -100,8 +102,7 @@ async function main() {
       });
 
       await fs.copyFile(destination, backupPath);
-
-      console.log("Backed up:", relative);
+      console.log("Backup created:", relative);
     }
 
     await fs.mkdir(path.dirname(destination), {
@@ -109,7 +110,6 @@ async function main() {
     });
 
     await fs.copyFile(file, destination);
-
     console.log("Copied:", relative);
   }
 
@@ -118,18 +118,18 @@ async function main() {
   await fs.access(entry);
 
   const entryContent = await fs.readFile(entry, "utf8");
-  const importPattern = /(?:from\s*|import\s*)["'](\.[^"']+)["']/g;
+
+  const importPattern =
+    /\b(?:from\s*|import\s*)["'](\.[^"']+)["']/g;
 
   let match;
 
   while ((match = importPattern.exec(entryContent)) !== null) {
-    const importedPath = path.resolve(
-      TARGET,
-      match[1]
-    );
+    const importedPath = path.resolve(TARGET, match[1]);
 
     await fs.access(importedPath);
-    console.log("Import checked:", match[1]);
+
+    console.log("Import found:", match[1]);
   }
 
   const wranglerPath = path.join(
@@ -139,16 +139,14 @@ async function main() {
 
   const wrangler = await fs.readFile(wranglerPath, "utf8");
 
-  if (!/^\s*main\s*=\s*"src\/index\.js"/m.test(wrangler)) {
-    throw new Error(
-      'wrangler.toml must contain main = "src/index.js"'
-    );
+  if (!wrangler.includes('main = "src/index.js"')) {
+    throw new Error("Incorrect Wrangler entrypoint.");
   }
 
-  console.log("SUCCESS: backend/backend/src/index.js is ready.");
+  console.log("SUCCESS: src/index.js is ready.");
 }
 
 main().catch(error => {
-  console.error("Organizer stopped:", error.message);
+  console.error("Organizer failed:", error);
   process.exitCode = 1;
 });
